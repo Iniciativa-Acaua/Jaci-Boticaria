@@ -1,0 +1,25 @@
+import { pgEnum } from "drizzle-orm/pg-core";
+import {
+  CONCENTRATION_VALUES,
+  GENDER_VALUES,
+  PRODUCT_TYPES,
+} from "../../lib/product-options";
+
+export const roleEnum = pgEnum("role", ["customer", "admin"]);
+export const productTypeEnum = pgEnum("product_type", PRODUCT_TYPES);
+export const genderEnum = pgEnum("gender", GENDER_VALUES);
+export const concentrationEnum = pgEnum("concentration", CONCENTRATION_VALUES);
+
+export const orderStatusEnum = pgEnum("order_status", [
+  "pending",
+  "paid",
+  "shipped",
+  "delivered",
+  "canceled",
+]);
+
+export const paymentMethodEnum = pgEnum("payment_method", [
+  "pix",
+  "credit_card",
+  "boleto",
+]);
