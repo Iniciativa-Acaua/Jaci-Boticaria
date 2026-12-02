@@ -16,3 +16,5 @@ export * from "./orders";
 export * from "./order-items";
 export * from "./banners";
 export * from "./sessions";
+export * from "./user-coupons";
+export * from "./contact-messages";

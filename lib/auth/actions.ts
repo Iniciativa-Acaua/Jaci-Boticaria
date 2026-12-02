@@ -90,6 +90,7 @@ export async function loginAction(
       id: users.id,
       passwordHash: users.passwordHash,
       role: users.role,
+      status: users.status,
     })
     .from(users)
     .where(eq(users.email, email))
@@ -102,6 +103,12 @@ export async function loginAction(
 
   if (!user || !valid) {
     return { error: "E-mail ou senha incorretos", fields };
+  }
+  if (user.status === "blocked") {
+    return {
+      error: "Esta conta está bloqueada. Entre em contato com o suporte.",
+      fields,
+    };
   }
 
   await createSession(user.id);

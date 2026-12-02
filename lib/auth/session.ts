@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "@/db";
@@ -34,6 +34,23 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
+// Encerra as sessões de um usuário (todas, ou todas menos uma)
+export async function destroyUserSessions(userId: string, exceptSessionId?: string) {
+  await db
+    .delete(sessions)
+    .where(
+      exceptSessionId
+        ? and(eq(sessions.userId, userId), ne(sessions.id, exceptSessionId))
+        : eq(sessions.userId, userId),
+    );
+}
+
+// Identificador da sessão atual, para poupá-la ao encerrar as outras
+export async function getCurrentSessionId() {
+  const token = (await cookies()).get(COOKIE)?.value;
+  return token ? hash(token) : null;
+}
+
 // Usuário logado (ou null). O cache() evita repetir a consulta na mesma requisição.
 export const getCurrentUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
@@ -48,6 +65,8 @@ export const getCurrentUser = cache(async () => {
         name: users.name,
         email: users.email,
         role: users.role,
+        status: users.status,
+        avatarUrl: users.avatarUrl,
       },
     })
     .from(sessions)
@@ -57,10 +76,11 @@ export const getCurrentUser = cache(async () => {
 
   if (!row) return null;
 
-  if (row.expiresAt < new Date()) {
+  if (row.expiresAt < new Date() || row.user.status === "blocked") {
     await db.delete(sessions).where(eq(sessions.id, row.sessionId));
     return null;
   }
 
-  return row.user;
+  const { status: _status, ...user } = row.user;
+  return user;
 });

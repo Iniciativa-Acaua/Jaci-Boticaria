@@ -23,3 +23,5 @@ export const paymentMethodEnum = pgEnum("payment_method", [
   "credit_card",
   "boleto",
 ]);
+
+export const userStatusEnum = pgEnum("user_status", ["active", "blocked"]);

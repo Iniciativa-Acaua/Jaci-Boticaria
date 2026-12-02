@@ -15,6 +15,27 @@
       "when": 1795433923476,
       "tag": "0001_serious_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795651339675,
+      "tag": "0002_slim_susan_delgado",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795864772023,
+      "tag": "0003_stiff_gladiator",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795866766192,
+      "tag": "0004_living_lord_hawal",
+      "breakpoints": true
     }
   ]
 }

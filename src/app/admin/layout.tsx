@@ -46,6 +46,24 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
             >
               Ver loja <ExternalLink size={14} />
             </Link>
+            <Link
+              href="/admin/cupons"
+              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
+            >
+              Cupons
+            </Link>
+            <Link
+              href="/admin/usuarios"
+              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
+            >
+              Usuários
+            </Link>
+            <Link
+              href="/admin/mensagens"
+              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
+            >
+              Mensagens
+            </Link>
 
             <span className="hidden text-white/50 sm:inline">{user.name}</span>
 
@@ -76,6 +94,7 @@ export default function AdminLayout({
       <Suspense fallback={<div className="h-14 bg-ink" />}>
         <AdminGuard>{children}</AdminGuard>
       </Suspense>
+      
     </div>
   );
 }

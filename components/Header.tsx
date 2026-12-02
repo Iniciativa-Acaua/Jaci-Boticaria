@@ -11,7 +11,7 @@ export default function Header({ userMenu }: { userMenu: ReactNode }) {
         <Link href="/" className="flex shrink-0 items-center gap-3">
           <FlaskRound size={40} strokeWidth={1.2} className="text-rose" />
           <div className="leading-tight">
-            <span className="block font-serif text-3xl">Essência</span>
+            <span className="block font-serif text-3xl">Jacileide</span>
             <span className="block text-[10px] text-white/70">
               Perfumes &amp; Moda
             </span>

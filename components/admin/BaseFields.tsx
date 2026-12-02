@@ -1,4 +1,4 @@
-import ImageUrlsField from "./ImageUrlsField";
+import ImagesField from "./ImagesField";
 import type { BaseInitial, CategoryOption } from "./form-utils";
 import { Field, inputClass } from "./ui";
 
@@ -57,7 +57,7 @@ export default function BaseFields({
         />
       </Field>
 
-      <ImageUrlsField defaultValue={initial?.imageUrls.join("\n")} />
+      <ImagesField defaultUrls={initial?.imageUrls} />
 
       <Field label="Selo (opcional)" hint='Ex.: "Mais vendido"'>
         <input

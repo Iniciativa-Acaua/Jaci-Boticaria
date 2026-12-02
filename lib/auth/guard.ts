@@ -9,3 +9,10 @@ export async function requireAdmin() {
   if (user.role !== "admin") redirect("/");
   return user;
 }
+
+// Use nas páginas da conta do cliente
+export async function requireUser(next = "/conta") {
+  const user = await getCurrentUser();
+  if (!user) redirect(`/entrar?next=${encodeURIComponent(next)}`);
+  return user;
+}
