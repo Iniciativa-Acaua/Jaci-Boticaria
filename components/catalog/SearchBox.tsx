@@ -9,6 +9,7 @@ export default function SearchBox() {
   const urlValue = sp.get("q") ?? "";
   const [value, setValue] = useState(urlValue);
   const inputRef = useRef<HTMLInputElement>(null);
+  const autoFocus = sp.get("buscar") === "1";
 
   // Se o filtro mudar por fora (chip, "limpar tudo"), acompanha, sem atrapalhar quem está digitando
   useEffect(() => {

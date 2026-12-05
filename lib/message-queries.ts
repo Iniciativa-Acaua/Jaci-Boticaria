@@ -65,3 +65,11 @@ export async function getAdminMessages(f: {
     stats,
   };
 }
+export async function getUnreadMessageCount() {
+  await requireAdmin();
+  const [row] = await db
+    .select({ value: count() })
+    .from(contactMessages)
+    .where(eq(contactMessages.isRead, false));
+  return row?.value ?? 0;
+}

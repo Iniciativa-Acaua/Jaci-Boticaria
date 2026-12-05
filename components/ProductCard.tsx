@@ -50,7 +50,7 @@ export default function ProductCard({ product }: { product: FeaturedProduct }) {
         </button>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <Link
           href={`/produto/${product.slug}`}
           className="line-clamp-2 min-h-[2.5rem] text-sm font-medium transition hover:text-rose"

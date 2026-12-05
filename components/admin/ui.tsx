@@ -59,7 +59,7 @@ export function SubmitBar({
 }) {
   return (
     <div className="sticky bottom-0 z-10 -mx-4 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="-mx-4 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur lg:sticky lg:bottom-0 lg:z-10">
         <div className="min-w-0 flex-1 text-sm">
           {error && (
             <p

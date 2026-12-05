@@ -6,19 +6,19 @@ import CartButton from "./CartButton";
 export default function Header({ userMenu }: { userMenu: ReactNode }) {
   return (
     <header className="bg-ink text-white">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-4">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 md:h-[72px] md:gap-6">
         {/* Logo */}
-        <Link href="/" className="flex shrink-0 items-center gap-3">
-          <FlaskRound size={40} strokeWidth={1.2} className="text-rose" />
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 md:gap-3">
+          <FlaskRound strokeWidth={1.2} className="size-8 text-rose md:size-10" />
           <div className="leading-tight">
-            <span className="block font-serif text-3xl">Jacileide</span>
+            <span className="block font-serif text-2xl md:text-3xl">Essência</span>
             <span className="block text-[10px] text-white/70">
               Perfumes &amp; Moda
             </span>
           </div>
         </Link>
 
-        {/* Busca */}
+        {/* Busca (no celular, use o botão Buscar da barra de baixo) */}
         <form
           role="search"
           action="/catalogo"
@@ -36,11 +36,13 @@ export default function Header({ userMenu }: { userMenu: ReactNode }) {
 
         {/* Ícones */}
         <div className="ml-auto flex items-center gap-5">
-          {userMenu}
+          <div className="hidden md:block">{userMenu}</div>
           <Link href="/favoritos" aria-label="Favoritos">
             <Heart size={26} strokeWidth={1.5} />
           </Link>
-          <CartButton />
+          <div className="hidden md:block">
+            <CartButton />
+          </div>
         </div>
       </div>
     </header>

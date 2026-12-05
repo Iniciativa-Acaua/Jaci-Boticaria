@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Suspense } from "react";
+import MobileNavLoader from "@/components/MobileNavLoader";
 import StoreShell from "@/components/StoreShell";
 import UserMenu from "@/components/UserMenu";
 import "./globals.css";
@@ -15,8 +16,10 @@ export const metadata: Metadata = {
   title: "Essência | Perfumes & Moda",
   description: "Perfumes e roupas para todos os momentos.",
 };
+
 export const viewport: Viewport = {
   colorScheme: "light",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -31,6 +34,11 @@ export default function RootLayout({
           userMenu={
             <Suspense fallback={<span className="size-[26px]" />}>
               <UserMenu />
+            </Suspense>
+          }
+          mobileNav={
+            <Suspense fallback={null}>
+              <MobileNavLoader />
             </Suspense>
           }
         >
