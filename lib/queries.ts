@@ -66,7 +66,7 @@ export type FeaturedProduct = {
 };
 
 // Monta os dados do card (imagem, preço, nota, opções) para uma lista de produtos
-async function toCards(
+export async function toCards(
   rows: (typeof products.$inferSelect)[],
 ): Promise<FeaturedProduct[]> {
   if (rows.length === 0) return [];

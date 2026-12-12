@@ -12,7 +12,7 @@ const categories = [
   { label: "Perfumes", href: "/catalogo?tipo=perfume", Icon: FlaskRound },
   { label: "Roupas", href: "/catalogo?tipo=roupa", Icon: Shirt },
   { label: "Vestidos", href: "/catalogo?categoria=vestidos", Icon: Sparkles },
-  { label: "Acessórios", href: "/acessorios", Icon: Handbag },
+  { label: "Acessórios", href: "/catalogo?categoria=acessorios", Icon: Handbag },
   { label: "Presentes", href: "/catalogo?categoria=kits-e-presentes", Icon: Gift },
   { label: "Ofertas", href: "/catalogo?promo=1", Icon: Tag },
 ];

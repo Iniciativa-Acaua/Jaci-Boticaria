@@ -1,5 +1,6 @@
 import { Clock, FlaskRound, Mail, Phone } from "lucide-react";
 import Link from "next/link";
+import { STORE } from "@/lib/contact";
 import NewsletterForm from "./NewsletterForm";
 
 // Redes sociais por iniciais, para não depender de ícones de marca.
@@ -63,13 +64,13 @@ export default function Footer() {
           <h3 className="mb-4 font-medium">Atendimento</h3>
           <ul className="space-y-3 text-sm text-white/75">
             <li className="flex items-center gap-3">
-              <Phone size={18} /> (84) 99999-9999
+              <Phone size={18} /> {STORE.phoneLabel}
             </li>
             <li className="flex items-center gap-3">
-              <Mail size={18} /> contato@essencia.com.br
+              <Mail size={18} /> {STORE.email}
             </li>
             <li className="flex items-center gap-3">
-              <Clock size={18} /> Seg a Sex: 8h às 18h
+              <Clock size={18} /> {STORE.hours}
             </li>
           </ul>
         </div>

@@ -1,10 +1,14 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
+import { getFavoriteIds } from "@/lib/favorite-queries";
 import { getFeaturedProducts } from "@/lib/queries";
 
 export default async function FeaturedProducts() {
-  const items = await getFeaturedProducts(8);
+  const [items, favIds] = await Promise.all([
+    getFeaturedProducts(8),
+    getFavoriteIds(),
+  ]);
 
   return (
     <section>
@@ -13,7 +17,7 @@ export default async function FeaturedProducts() {
           Destaques da Semana
         </h2>
         <Link
-          href="/destaques"
+          href="/catalogo?destaques=1"
           className="flex items-center gap-1.5 text-sm text-rose hover:underline"
         >
           Ver todos <ArrowRight size={16} />
@@ -28,7 +32,7 @@ export default async function FeaturedProducts() {
       ) : (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {items.map((p) => (
-            <ProductCard key={p.id} product={p} />
+            <ProductCard key={p.id} product={p} liked={favIds.includes(p.id)} />
           ))}
         </div>
       )}
