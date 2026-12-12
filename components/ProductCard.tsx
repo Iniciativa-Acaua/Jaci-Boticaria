@@ -1,11 +1,18 @@
-import { Heart, Star } from "lucide-react";
+import { Star } from "lucide-react";
 import Link from "next/link";
 import { formatCount, formatPrice } from "@/lib/format";
 import type { FeaturedProduct } from "@/lib/queries";
+import FavoriteButton from "./FavoriteButton";
 import ProductImage from "./ProductImage";
 import QuickAdd from "./QuickAdd";
 
-export default function ProductCard({ product }: { product: FeaturedProduct }) {
+export default function ProductCard({
+  product,
+  liked = false,
+}: {
+  product: FeaturedProduct;
+  liked?: boolean;
+}) {
   const { compareAtPrice, price } = product;
   const off =
     compareAtPrice && compareAtPrice > price
@@ -41,13 +48,11 @@ export default function ProductCard({ product }: { product: FeaturedProduct }) {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label="Favoritar"
-          className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/80 text-ink/70 backdrop-blur transition hover:bg-white hover:text-rose"
-        >
-          <Heart size={18} strokeWidth={1.6} />
-        </button>
+        <FavoriteButton
+          productId={product.id}
+          initial={liked}
+          className="absolute right-3 top-3"
+        />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">

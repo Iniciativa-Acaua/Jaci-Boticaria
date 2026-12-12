@@ -2,10 +2,10 @@ import { ChevronRight, SearchX, X } from "lucide-react";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import {
-  PAGE_SIZE,
   parseFilters,
   type SearchParams,
 } from "@/lib/catalog-params";
+import { getFavoriteIds } from "@/lib/favorite-queries";
 import { formatPrice } from "@/lib/format";
 import { GENDER_LABELS } from "@/lib/product-options";
 import { getCatalog, getCatalogFacets } from "@/lib/queries";
@@ -46,9 +46,10 @@ export default async function CatalogView({
   const sp = await searchParams;
   const filters = parseFilters(sp);
 
-  const [facets, { items, total, totalPages }] = await Promise.all([
+  const [facets, { items, total, totalPages }, favIds] = await Promise.all([
     getCatalogFacets(filters.type),
     getCatalog(filters),
+    getFavoriteIds(),
   ]);
 
   // Chips dos filtros ativos
@@ -194,9 +195,9 @@ export default async function CatalogView({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
             {items.map((p) => (
-              <ProductCard key={p.id} product={p} />
+              <ProductCard key={p.id} product={p} liked={favIds.includes(p.id)} />
             ))}
           </div>
         )}

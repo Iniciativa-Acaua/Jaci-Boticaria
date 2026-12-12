@@ -58,28 +58,26 @@ export function SubmitBar({
   pendingLabel?: string;
 }) {
   return (
-    <div className="sticky bottom-0 z-10 -mx-4 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur">
-          <div className="-mx-4 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur lg:sticky lg:bottom-0 lg:z-10">
-        <div className="min-w-0 flex-1 text-sm">
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 px-3 py-2 text-red-700"
-            >
-              {error}
-            </p>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex items-center gap-2 rounded-full bg-ink px-8 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {pending && <Loader2 size={16} className="animate-spin" />}
-          {pending ? pendingLabel : label}
-        </button>
+    <div className="-mx-4 flex flex-col-reverse items-stretch gap-3 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur sm:flex-row sm:items-center sm:gap-4 lg:sticky lg:bottom-0 lg:z-10">
+      <div className="min-w-0 flex-1 text-sm" aria-live="polite">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-lg bg-red-50 px-3 py-2 text-red-700"
+          >
+            {error}
+          </p>
+        )}
       </div>
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="flex items-center justify-center gap-2 rounded-full bg-ink px-8 py-3.5 text-sm font-medium text-white transition hover:bg-rose active:bg-rose disabled:cursor-not-allowed disabled:opacity-60 sm:py-3"
+      >
+        {pending && <Loader2 size={16} className="animate-spin" />}
+        {pending ? pendingLabel : label}
+      </button>
     </div>
   );
 }

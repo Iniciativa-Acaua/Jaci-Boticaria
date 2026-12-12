@@ -44,7 +44,10 @@ export default function SearchBox() {
       <Search size={20} className="shrink-0 text-ink/50" />
       <input
         ref={inputRef}
+        autoFocus={autoFocus}
         type="search"
+        inputMode="search"
+        enterKeyHint="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Buscar por nome ou marca..."
