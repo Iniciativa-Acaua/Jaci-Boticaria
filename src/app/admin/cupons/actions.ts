@@ -5,9 +5,9 @@ import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { coupons } from "@/db/schema";
-import { isUuid } from "@/lib/admin-queries";
+import { isUuid } from "@/lib/queries/admin";
 import { getCurrentUser } from "@/lib/auth/session";
-import { toDateInput } from "@/lib/format";
+import { toDateInput } from "@/lib/utils/format";
 import {
   couponSchema,
   generateSchema,

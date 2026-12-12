@@ -7,7 +7,7 @@ import PrivacyPanel from "@/components/account/settings/PrivacyPanel";
 import ProfileForm from "@/components/account/settings/ProfileForm";
 import SecurityPanel from "@/components/account/settings/SecurityPanel";
 import { requireUser } from "@/lib/auth/guard";
-import { getAccountProfile, getActiveSessionCount } from "@/lib/account-queries";
+import { getAccountProfile, getActiveSessionCount } from "@/lib/queries/account";
 
 type Props = { searchParams: Promise<{ aba?: string | string[] }> };
 

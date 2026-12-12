@@ -4,14 +4,14 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { users } from "@/db/schema";
-import { isUuid } from "@/lib/admin-queries";
+import { isUuid } from "@/lib/queries/admin";
 import { hashPassword } from "@/lib/auth/password";
 import {
   destroyUserSessions,
   getCurrentSessionId,
   getCurrentUser,
 } from "@/lib/auth/session";
-import { deleteBlobs } from "@/lib/blob";
+import { deleteBlobs } from "@/lib/storage/blob";
 import {
   createUserSchema,
   passwordRule,

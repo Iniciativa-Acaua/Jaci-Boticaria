@@ -2,7 +2,7 @@ import { Inbox, MailWarning, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import MessageCard from "@/components/admin/messages/MessageCard";
-import { MESSAGE_PAGE_SIZE, getAdminMessages } from "@/lib/message-queries";
+import { MESSAGE_PAGE_SIZE, getAdminMessages } from "@/lib/queries/message";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };

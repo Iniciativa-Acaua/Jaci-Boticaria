@@ -11,10 +11,10 @@ import {
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import Avatar from "@/components/Avatar";
+import Avatar from "@/components/ui/Avatar";
 import { requireUser } from "@/lib/auth/guard";
-import { formatDate, formatPrice } from "@/lib/format";
-import { getAccountProfile, getAccountSummary } from "@/lib/account-queries";
+import { formatDate, formatPrice } from "@/lib/utils/format";
+import { getAccountProfile, getAccountSummary } from "@/lib/queries/account";
 
 function SummaryCard({
   href,

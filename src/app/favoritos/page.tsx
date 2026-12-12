@@ -1,9 +1,9 @@
 import { Heart } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import ProductCard from "@/components/ProductCard";
+import ProductCard from "@/components/product/ProductCard";
 import { requireUser } from "@/lib/auth/guard";
-import { getFavoriteProducts } from "@/lib/favorite-queries";
+import { getFavoriteProducts } from "@/lib/queries/favorite";
 
 export const metadata = { title: "Favoritos" };
 
