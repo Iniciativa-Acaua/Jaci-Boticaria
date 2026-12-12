@@ -2,7 +2,7 @@ import { ChevronDown, Clock, Mail, MessageCircle, Phone } from "lucide-react";
 import { Suspense } from "react";
 import ContactForm from "@/components/contact/ContactForm";
 import { getCurrentUser } from "@/lib/auth/session";
-import { FAQ, STORE } from "@/lib/contact";
+import { FAQ, STORE } from "@/lib/domain/contact";
 
 // Preenche nome e e-mail de quem está logado
 async function FormLoader() {

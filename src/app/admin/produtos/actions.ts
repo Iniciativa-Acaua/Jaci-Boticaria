@@ -11,9 +11,9 @@ import {
   products,
   productVariants,
 } from "@/db/schema";
-import { isUuid } from "@/lib/admin-queries";
+import { isUuid } from "@/lib/queries/admin";
 import { getCurrentUser } from "@/lib/auth/session";
-import { slugify } from "@/lib/slug";
+import { slugify } from "@/lib/utils/slug";
 import { productSchema } from "@/lib/validators/product";
 
 export type CreateProductResult =

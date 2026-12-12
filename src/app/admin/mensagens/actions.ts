@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { contactMessages } from "@/db/schema";
-import { isUuid } from "@/lib/admin-queries";
+import { isUuid } from "@/lib/queries/admin";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export type ActionResult = { ok: true } | { ok: false; error: string };

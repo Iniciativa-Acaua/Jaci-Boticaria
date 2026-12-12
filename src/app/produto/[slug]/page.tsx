@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductPurchase from "@/components/product/ProductPurchase";
-import { formatCount } from "@/lib/format";
+import { formatCount } from "@/lib/utils/format";
 import {
   CONCENTRATION_LABELS,
   GENDER_LABELS,
-} from "@/lib/product-options";
-import { getProductBySlug } from "@/lib/queries";
+} from "@/lib/domain/product-options";
+import { getProductBySlug } from "@/lib/queries/catalog";
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (

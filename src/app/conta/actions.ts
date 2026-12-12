@@ -12,8 +12,8 @@ import {
   getCurrentSessionId,
   getCurrentUser,
 } from "@/lib/auth/session";
-import { deleteBlobs } from "@/lib/blob";
-import { couponStatus } from "@/lib/coupons";
+import { deleteBlobs } from "@/lib/storage/blob";
+import { couponStatus } from "@/lib/domain/coupons";
 import { passwordRule, profileSchema } from "@/lib/validators/user";
 
 export type FormState = { error?: string; success?: string };

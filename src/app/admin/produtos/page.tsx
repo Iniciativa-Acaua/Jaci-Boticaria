@@ -2,8 +2,8 @@ import { CheckCircle2, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import ProductsTable from "@/components/admin/ProductsTable";
-import { getAdminProducts } from "@/lib/admin-queries";
-import { PRODUCT_TYPES } from "@/lib/product-options";
+import { getAdminProducts } from "@/lib/queries/admin";
+import { PRODUCT_TYPES } from "@/lib/domain/product-options";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };

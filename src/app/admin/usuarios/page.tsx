@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import NewUserButton from "@/components/admin/users/NewUserButton";
 import UserFilters from "@/components/admin/users/UserFilters";
 import UsersTable from "@/components/admin/users/UsersTable";
-import { USER_PAGE_SIZE, getAdminUsers } from "@/lib/user-queries";
+import { USER_PAGE_SIZE, getAdminUsers } from "@/lib/queries/user";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };

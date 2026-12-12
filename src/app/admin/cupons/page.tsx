@@ -4,8 +4,8 @@ import CouponFilters from "@/components/admin/coupons/CouponFilters";
 import CouponGenerator from "@/components/admin/coupons/CouponGenerator";
 import CouponsTable from "@/components/admin/coupons/CouponsTable";
 import NewCouponButton from "@/components/admin/coupons/NewCouponButton";
-import { COUPON_PAGE_SIZE, getAdminCoupons } from "@/lib/coupon-queries";
-import { COUPON_SORTS, PERCENT_PRESETS } from "@/lib/coupons";
+import { COUPON_PAGE_SIZE, getAdminCoupons } from "@/lib/queries/coupon";
+import { COUPON_SORTS, PERCENT_PRESETS } from "@/lib/domain/coupons";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };

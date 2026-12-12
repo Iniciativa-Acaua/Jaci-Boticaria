@@ -7,7 +7,7 @@ import {
   getAdminCategories,
   getProductForEdit,
   isUuid,
-} from "@/lib/admin-queries";
+} from "@/lib/queries/admin";
 
 type Props = { params: Promise<{ id: string }> };
 

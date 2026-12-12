@@ -7,7 +7,7 @@ import {
   WalletCouponCard,
 } from "@/components/account/CouponCards";
 import { requireUser } from "@/lib/auth/guard";
-import { getUsedCoupons, getWallet } from "@/lib/account-queries";
+import { getUsedCoupons, getWallet } from "@/lib/queries/account";
 
 type Props = { searchParams: Promise<{ aba?: string | string[] }> };
 
