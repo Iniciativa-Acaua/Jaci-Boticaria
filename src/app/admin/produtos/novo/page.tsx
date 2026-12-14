@@ -1,9 +1,12 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { db } from "@/db";
 import { categories } from "@/db/schema";
 import ProductForm from "@/components/admin/ProductForm";
 
 async function FormLoader() {
+  // Dado dinâmico: busca as categorias a cada requisição (não no build).
+  await connection();
   const list = await db
     .select({ id: categories.id, name: categories.name, type: categories.type })
     .from(categories)
