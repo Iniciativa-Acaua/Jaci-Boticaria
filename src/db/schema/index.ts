@@ -1,3 +1,4 @@
+// Reexporta todas as tabelas e enums; `schema` do Drizzle e as migrações partem daqui.
 export * from "./enums";
 export * from "./users";
 export * from "./addresses";

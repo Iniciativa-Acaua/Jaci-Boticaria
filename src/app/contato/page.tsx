@@ -4,12 +4,18 @@ import ContactForm from "@/components/contact/ContactForm";
 import { getCurrentUser } from "@/lib/auth/session";
 import { FAQ, STORE } from "@/lib/domain/contact";
 
-// Preenche nome e e-mail de quem está logado
+// Página de contato (/contato): canais de atendimento, formulário de mensagem e FAQ.
+// Dados da loja e perguntas vêm de "@/lib/domain/contact".
+
+// Preenche nome e e-mail de quem está logado.
+// Lê a sessão (dado dinâmico), por isso é renderizado sob Suspense.
 async function FormLoader() {
   const user = await getCurrentUser();
   return <ContactForm defaultName={user?.name} defaultEmail={user?.email} />;
 }
 
+// Cartão de canal de contato (ícone, título e valor). Vira link quando recebe href;
+// sem href (ex.: horário) é apenas informativo.
 function Channel({
   Icon,
   title,
@@ -44,6 +50,7 @@ function Channel({
   );
 }
 
+// Página estática; apenas o formulário depende da sessão e fica em Suspense.
 export default function ContactPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-6">
@@ -70,6 +77,7 @@ export default function ContactPage() {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
         <aside className="space-y-4">
+          {/* whatsapp guarda o número só com dígitos (DDI + DDD), usado em wa.me e tel:. */}
           <Channel
             Icon={MessageCircle}
             title="WhatsApp"
@@ -110,6 +118,7 @@ export default function ContactPage() {
             Preencha o formulário e respondemos em até 1 dia útil.
           </p>
 
+          {/* Altura fixa no skeleton evita salto de layout quando o formulário aparece. */}
           <Suspense fallback={<div className="h-[420px] animate-pulse rounded-2xl bg-blush" />}>
             <FormLoader />
           </Suspense>
@@ -122,6 +131,7 @@ export default function ContactPage() {
           Talvez a resposta que você procura já esteja aqui.
         </p>
 
+        {/* FAQ em acordeão nativo (details/summary), sem JavaScript no cliente. */}
         <div className="space-y-3">
           {FAQ.map((item) => (
             <details

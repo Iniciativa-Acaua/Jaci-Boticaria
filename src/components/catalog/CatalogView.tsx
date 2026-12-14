@@ -14,6 +14,10 @@ import FiltersLayout from "./FiltersLayout";
 import SearchBox from "./SearchBox";
 import SortSelect from "./SortSelect";
 
+// Página do catálogo (server component): lê os filtros da URL, busca produtos e facetas no banco
+// e monta cabeçalho com busca, chips de filtros ativos, grade de produtos e paginação.
+// Usado na rota /catalogo.
+
 // Monta um link do catálogo a partir da URL atual com uma alteração
 function buildHref(sp: SearchParams, edit: (p: URLSearchParams) => void) {
   const p = new URLSearchParams();
@@ -38,6 +42,7 @@ const removing = (key: string, value?: string) => (p: URLSearchParams) => {
   p.delete("page");
 };
 
+// searchParams é uma Promise (Next 16) e precisa ser aguardada antes do uso
 export default async function CatalogView({
   searchParams,
 }: {
@@ -46,13 +51,15 @@ export default async function CatalogView({
   const sp = await searchParams;
   const filters = parseFilters(sp);
 
+  // Consultas independentes em paralelo; as facetas dependem do tipo, e favIds marca os corações da grade
   const [facets, { items, total, totalPages }, favIds] = await Promise.all([
     getCatalogFacets(filters.type),
     getCatalog(filters),
     getFavoriteIds(),
   ]);
 
-  // Chips dos filtros ativos
+  // Chips dos filtros ativos: cada um é um link para a mesma URL sem aquele filtro.
+  // A quantidade de chips também serve como contador de filtros ativos no botão e no painel.
   const chips: { label: string; href: string }[] = [];
   const chip = (label: string, key: string, value?: string) =>
     chips.push({ label, href: buildHref(sp, removing(key, value)) });
@@ -82,6 +89,7 @@ export default async function CatalogView({
     });
   }
 
+  // Título e subtítulo mudam conforme a busca, destaques ou tipo selecionado
   const title = filters.q
     ? `Resultados para “${filters.q}”`
     : filters.featured
@@ -99,6 +107,7 @@ export default async function CatalogView({
         ? "Estilo e elegância em cada detalhe."
         : "Perfumes e roupas para todos os momentos.";
 
+  // Link para outra página mantendo os filtros; a página 1 não leva ?page na URL
   const goTo = (page: number) =>
     buildHref(sp, (p) => {
       if (page > 1) p.set("page", String(page));
@@ -139,6 +148,7 @@ export default async function CatalogView({
         </div>
       </section>
 
+      {/* Filtros (gaveta no mobile, lateral no desktop), barra com contador/ordenação e resultados */}
       <FiltersLayout
         activeCount={chips.length}
         total={total}
@@ -176,6 +186,7 @@ export default async function CatalogView({
           </div>
         )}
 
+        {/* Estado vazio (com ou sem filtros) ou grade: 2 colunas no mobile, 3 a partir de md */}
         {items.length === 0 ? (
           <div className="flex flex-col items-center rounded-3xl border border-dashed border-ink/15 bg-white px-6 py-20 text-center">
             <SearchX size={48} strokeWidth={1} className="text-rose" />
@@ -202,6 +213,7 @@ export default async function CatalogView({
           </div>
         )}
 
+        {/* Paginação: botões inativos nas extremidades */}
         {totalPages > 1 && (
           <nav
             aria-label="Paginação"

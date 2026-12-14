@@ -4,6 +4,9 @@ import { products } from "./products";
 
 // Cada opção vendável (perfume 50ml/100ml, camiseta M/Preto...).
 // Preços em CENTAVOS: 34990 = R$ 349,90.
+// Preço e estoque ficam aqui, não no produto. Apagadas em cascata com o produto;
+// itens de carrinho e pedido apontam para cá sem cascata (protege o histórico).
+// Perfume usa volumeMl; roupa usa size e color.
 export const productVariants = pgTable(
   "product_variants",
   {

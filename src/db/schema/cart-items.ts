@@ -3,6 +3,8 @@ import { carts } from "./carts";
 import { id } from "./helpers";
 import { productVariants } from "./product-variants";
 
+// Itens do carrinho: uma linha por variação (índice único carrinho + variação);
+// apagados em cascata com o carrinho.
 export const cartItems = pgTable(
   "cart_items",
   {

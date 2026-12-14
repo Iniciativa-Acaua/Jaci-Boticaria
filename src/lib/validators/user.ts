@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// Esquemas zod de usuário: criação e edição pelo admin e edição do próprio perfil.
+
+// Senha: 8 a 128 caracteres (o teto limita o custo do scrypt)
 export const passwordRule = z
   .string()
   .min(8, "A senha precisa ter ao menos 8 caracteres")
@@ -11,8 +14,10 @@ const nameRule = z
   .min(2, "Informe o nome")
   .max(80, "O nome é longo demais");
 
+// E-mail sempre normalizado em minúsculas, para a unicidade funcionar
 const emailRule = z.string().trim().toLowerCase().email("E-mail inválido");
 
+// Telefone opcional: só dígitos e símbolos comuns; string vazia vira null
 const phoneRule = z
   .string()
   .trim()
@@ -31,7 +36,8 @@ export const createUserSchema = z.object({
   password: passwordRule,
 });
 
-// Admin editando uma conta (newPassword vazio = não troca)
+// Admin editando uma conta (newPassword vazio = não troca).
+// O tamanho mínimo da nova senha, quando preenchida, deve ser checado na action.
 export const updateUserSchema = z.object({
   name: nameRule,
   email: emailRule,
@@ -41,7 +47,7 @@ export const updateUserSchema = z.object({
   newPassword: z.string().max(128).optional(),
 });
 
-// Cliente editando os próprios dados
+// Cliente editando os próprios dados (sem papel nem status, que só o admin altera)
 export const profileSchema = z.object({
   name: nameRule,
   email: emailRule,

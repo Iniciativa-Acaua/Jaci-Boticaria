@@ -3,7 +3,8 @@ import { coupons } from "./coupons";
 import { createdAt } from "./helpers";
 import { users } from "./users";
 
-// Cupons que o cliente adicionou à sua carteira
+// Cupons que o cliente adicionou à sua carteira (chave composta usuário/cupom);
+// apagado em cascata com o usuário ou o cupom.
 export const userCoupons = pgTable(
   "user_coupons",
   {

@@ -3,6 +3,12 @@
 import { X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
+// Modal genérico baseado no <dialog> nativo, usado nos formulários de novo cupom e novo usuário.
+
+/**
+ * Props: `open` controla a abertura (o pai guarda o estado); `onClose` é
+ * chamado ao fechar por X, Esc ou clique no fundo; `title` é o título.
+ */
 export default function Modal({
   open,
   onClose,
@@ -16,6 +22,7 @@ export default function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
+  // Sincroniza a prop `open` com o estado do <dialog> (showModal/close são imperativos)
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;

@@ -3,6 +3,7 @@ import { createdAt } from "./helpers";
 import { products } from "./products";
 import { users } from "./users";
 
+// Lista de desejos: um favorito por par usuário/produto (chave composta); apagado em cascata com qualquer um.
 export const favorites = pgTable(
   "favorites",
   {

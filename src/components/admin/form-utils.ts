@@ -1,7 +1,12 @@
 import type { ProductType } from "@/lib/domain/product-options";
 
+// Helpers e tipos dos formulários de produto: leitura/conversão de FormData
+// (usada ao enviar para as server actions) e formatos dos dados iniciais de edição.
+
+// Categoria exibida no select; `type` indica se é de perfume ou roupa
 export type CategoryOption = { id: string; name: string; type: ProductType };
 
+// Lê um campo de texto do FormData, sempre string e sem espaços nas pontas
 export const str = (fd: FormData, key: string) =>
   String(fd.get(key) ?? "").trim();
 
@@ -9,19 +14,24 @@ export const str = (fd: FormData, key: string) =>
 export const rows = (fd: FormData, key: string) =>
   fd.getAll(key).map((v) => String(v).trim());
 
+// "a, b, c" -> ["a", "b", "c"] (descarta itens vazios; usado nas notas do perfume)
 export const csv = (value: string) =>
   value.split(",").map((s) => s.trim()).filter(Boolean);
 
+// Uma entrada por linha (usado nas URLs de imagem); descarta linhas vazias
 export const lines = (value: string) =>
   value.split("\n").map((s) => s.trim()).filter(Boolean);
 
-// "349.90" (input type=number) -> 34990 centavos
+// Preços são guardados em centavos (inteiro) para evitar erro de ponto flutuante.
+// "349.90" (input type=number) -> 34990 centavos; vazio -> null (campo opcional)
 export const cents = (value: string) =>
   value === "" ? null : Math.round(Number(value) * 100);
 
+// Inteiro de um campo numérico; vazio vira 0 (ex.: estoque)
 export const toInt = (value: string) => (value === "" ? 0 : Number(value));
 
-// Campos comuns a todos os tipos
+// Campos comuns a todos os tipos (as imagens vêm como uma URL por linha;
+// o checkbox marcado chega como "on"; selo vazio vira undefined)
 export function baseFromForm(fd: FormData) {
   return {
     name: str(fd, "name"),
@@ -40,6 +50,7 @@ export const reais = (cents: number | null) =>
 
 // ───────────── Dados iniciais para edição ─────────────
 
+// Variação já salva (preços em centavos; volumeMl é de perfume, size/color são de roupa)
 export type VariantInitial = {
   id: string;
   sku: string;
@@ -51,6 +62,7 @@ export type VariantInitial = {
   color: string | null;
 };
 
+// Dados atuais de um produto para pré-preencher a edição
 export type BaseInitial = {
   name: string;
   brand: string;

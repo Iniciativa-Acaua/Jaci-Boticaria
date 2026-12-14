@@ -10,9 +10,14 @@ import {
   type ActionResult,
 } from "@/app/admin/produtos/actions";
 
+// Botões de ação de cada linha da tabela de produtos (editar, destaque, ativar/desativar, excluir).
+// Usado em ProductsTable; as mudanças são feitas por server actions.
+
+// Classe base dos botões redondos de ícone
 const btn =
   "flex size-9 items-center justify-center rounded-full transition hover:bg-blush disabled:opacity-40";
 
+/** Props: dados do produto da linha; `isActive`/`isFeatured` definem o estado dos botões. */
 export default function ProductRowActions({
   id,
   name,
@@ -24,9 +29,12 @@ export default function ProductRowActions({
   isActive: boolean;
   isFeatured: boolean;
 }) {
+  // `pending` desabilita os botões enquanto uma action roda
   const [pending, startTransition] = useTransition();
+  // Mensagem de erro da última action
   const [error, setError] = useState<string | null>(null);
 
+  // Executa uma server action e guarda o erro, se houver
   function run(action: () => Promise<ActionResult>) {
     setError(null);
     startTransition(async () => {
@@ -59,6 +67,7 @@ export default function ProductRowActions({
           <Star size={16} fill={isFeatured ? "currentColor" : "none"} />
         </button>
 
+        {/* Produto inativo some da loja, mas continua no admin */}
         <button
           type="button"
           disabled={pending}
@@ -74,6 +83,7 @@ export default function ProductRowActions({
           type="button"
           disabled={pending}
           onClick={() => {
+            // Confirma antes de excluir (a ação é irreversível)
             if (
               window.confirm(
                 `Excluir "${name}" de vez? Essa ação não pode ser desfeita.`,

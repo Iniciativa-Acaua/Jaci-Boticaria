@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { CONCENTRATION_VALUES, GENDER_VALUES } from "@/lib/domain/product-options";
 
+// Esquemas zod do cadastro de produto, um por tipo (perfume e roupa), unidos por "type".
+// Preços e estoque são inteiros; preços sempre em centavos.
+
+// Campos comuns a todos os tipos de produto
 const baseFields = {
   name: z.string().trim().min(3, "Informe o nome do produto"),
   brand: z.string().trim().min(2, "Informe a marca"),
@@ -16,6 +20,7 @@ const baseFields = {
   isFeatured: z.boolean(),
 };
 
+// Campos comuns a toda variação (SKU, preços em centavos e estoque)
 const variantBase = {
   id: z.string().uuid().optional(), // só existe ao editar
   sku: z.string().trim().min(2, "Preencha o SKU de todas as variações"),
@@ -24,15 +29,18 @@ const variantBase = {
   stock: z.number().int().min(0, "O estoque não pode ser negativo"),
 };
 
+// Regra de promoção: o preço "de" (compareAtPrice), quando existe, deve ser maior que o de venda
 const priceCheck = (v: { price: number; compareAtPrice: number | null }) =>
   v.compareAtPrice === null || v.compareAtPrice > v.price;
 const priceCheckMsg = 'O preço "de" precisa ser maior que o preço de venda';
 
+// Lista de notas olfativas (topo/coração/fundo); exige ao menos uma nota não vazia
 const notes = (label: string) =>
   z
     .array(z.string().trim().min(1))
     .min(1, `Informe ao menos uma nota de ${label}`);
 
+// Perfume: cada variação é um volume em ml
 export const perfumeSchema = z.object({
   type: z.literal("perfume"),
   ...baseFields,
@@ -54,6 +62,7 @@ export const perfumeSchema = z.object({
     .min(1, "Adicione ao menos um volume"),
 });
 
+// Roupa: cada variação é uma combinação de tamanho e cor
 export const clothingSchema = z.object({
   type: z.literal("roupa"),
   ...baseFields,
@@ -74,6 +83,7 @@ export const clothingSchema = z.object({
     .min(1, "Adicione ao menos uma variação"),
 });
 
+// União discriminada pelo campo "type": valida conforme o tipo do produto
 export const productSchema = z.discriminatedUnion("type", [
   perfumeSchema,
   clothingSchema,

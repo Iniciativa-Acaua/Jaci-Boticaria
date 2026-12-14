@@ -12,8 +12,13 @@ import {
 import { useRef, useState } from "react";
 import { prepareImage } from "@/lib/storage/resize-image";
 
+// Campo de imagens do produto: envio por arrastar/escolher (Vercel Blob), colagem de URL,
+// reordenação e remoção. Usado em BaseFields; a primeira imagem é a principal.
+
+// Limite de imagens por produto
 const MAX_IMAGES = 8;
 
+// Uma imagem na lista, em envio, pronta ou com erro
 type Item = {
   key: string;
   url: string | null; // null enquanto envia (ou se deu erro)
@@ -21,23 +26,32 @@ type Item = {
   error?: string;
 };
 
+// Chave local para identificar itens na lista (não vai para o servidor)
 const uid = () => Math.random().toString(36).slice(2);
 
+/** Props: `defaultUrls` são as imagens já salvas ao editar um produto. */
 export default function ImagesField({
   defaultUrls = [],
 }: {
   defaultUrls?: string[];
 }) {
+  // Lista ordenada de imagens (a ordem define a principal e a ordem na loja)
   const [items, setItems] = useState<Item[]>(() =>
     defaultUrls.map((url) => ({ key: uid(), url, preview: null })),
   );
+  // Destaca a área de soltar arquivos durante o arrastar
   const [dragging, setDragging] = useState(false);
+  // Texto do campo "colar endereço"
   const [urlInput, setUrlInput] = useState("");
+  // Mensagem de aviso (limite, URL inválida)
   const [notice, setNotice] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
+  // Itens ainda sendo enviados (sem URL final e sem erro)
   const uploading = items.filter((i) => !i.url && !i.error).length;
 
+  // Valida, redimensiona (prepareImage) e envia cada arquivo ao Blob via /api/upload;
+  // o item aparece na hora com miniatura local e recebe a URL final ao terminar
   async function addFiles(files: FileList | File[]) {
     setNotice(null);
     const images = Array.from(files).filter((f) => f.type.startsWith("image/"));
@@ -62,6 +76,7 @@ export default function ImagesField({
 
         try {
           const ready = await prepareImage(file);
+          // Remove caracteres problemáticos do nome do arquivo
           const safeName = ready.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
           const blob = await upload(`produtos/${safeName}`, ready, {
             access: "public",
@@ -81,6 +96,7 @@ export default function ImagesField({
     );
   }
 
+  // Adiciona uma imagem já hospedada, só aceitando http(s)
   function addUrl() {
     const url = urlInput.trim();
     if (!/^https?:\/\//i.test(url)) {
@@ -96,6 +112,7 @@ export default function ImagesField({
     setUrlInput("");
   }
 
+  // Troca o item de lugar com o vizinho (-1 = antes, 1 = depois)
   function move(index: number, direction: -1 | 1) {
     setItems((prev) => {
       const target = index + direction;
@@ -109,13 +126,14 @@ export default function ImagesField({
   const remove = (key: string) =>
     setItems((prev) => prev.filter((i) => i.key !== key));
 
+  // Índice da primeira imagem pronta: recebe o selo "Principal"
   const firstDone = items.findIndex((i) => i.url);
 
   return (
     <div className="space-y-3 sm:col-span-2">
       <span className="block text-sm font-medium">Imagens</span>
 
-      {/* Esta lista é o que vai para o servidor (uma URL por linha) */}
+      {/* Esta lista é o que vai para o servidor (uma URL por linha); itens ainda em envio ou com erro ficam de fora */}
       <textarea
         name="imageUrls"
         hidden

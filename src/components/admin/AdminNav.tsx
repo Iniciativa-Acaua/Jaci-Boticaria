@@ -14,6 +14,13 @@ import { usePathname } from "next/navigation";
 import TabBar, { type Tab } from "@/components/ui/TabBar";
 import { logoutAction } from "@/lib/auth/actions";
 
+// Navegação do painel admin: links no cabeçalho (desktop) e barra flutuante (celular).
+// Usado no layout de /admin.
+
+/**
+ * Props: `userName` é o nome do admin logado; `unread` é a quantidade de
+ * mensagens não lidas (mostra contador no desktop e ponto na barra do celular).
+ */
 export default function AdminNav({
   userName,
   unread,
@@ -23,8 +30,10 @@ export default function AdminNav({
 }) {
   const pathname = usePathname();
 
+  // Itens do menu; "active" é calculado pela rota atual
   const items = [
     {
+      // "Produtos" não fica ativo em /novo, que tem item próprio
       key: "produtos",
       label: "Produtos",
       href: "/admin/produtos",
@@ -61,6 +70,7 @@ export default function AdminNav({
     },
   ];
 
+  // Mesmos itens no formato da TabBar do celular; "dot" sinaliza mensagens não lidas
   const tabs: Tab[] = items.map(({ key, label, href, Icon, active }) => ({
     key,
     label,
@@ -108,6 +118,7 @@ export default function AdminNav({
 
         <span className="hidden px-2 text-white/50 xl:inline">{userName}</span>
 
+        {/* Logout via server action */}
         <form action={logoutAction}>
           <button
             type="submit"

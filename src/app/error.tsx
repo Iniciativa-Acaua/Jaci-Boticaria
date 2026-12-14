@@ -2,6 +2,8 @@
 
 import { TriangleAlert } from "lucide-react";
 
+// Página de erro global (error boundary do App Router): exibida quando uma rota lança exceção.
+// Precisa ser Client Component; "reset" tenta renderizar o segmento novamente.
 export default function ErrorPage({
   reset,
 }: {

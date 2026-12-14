@@ -1,6 +1,8 @@
 import "server-only";
 import { del } from "@vercel/blob";
 
+// Remoção de imagens no Vercel Blob (storage das fotos de produto).
+
 // Só apaga o que está no Blob; URLs coladas de outros sites são ignoradas
 const isBlobUrl = (url: string) => {
   try {
@@ -10,6 +12,10 @@ const isBlobUrl = (url: string) => {
   }
 };
 
+/**
+ * Apaga do Blob as URLs informadas que pertencem a ele. Não lança erro:
+ * falhas são apenas registradas no log.
+ */
 export async function deleteBlobs(urls: string[]) {
   const mine = urls.filter(isBlobUrl);
   if (mine.length === 0) return;

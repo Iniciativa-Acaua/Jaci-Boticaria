@@ -2,6 +2,13 @@ import ImagesField from "./ImagesField";
 import type { BaseInitial, CategoryOption } from "./form-utils";
 import { Field, inputClass } from "./ui";
 
+// Campos comuns a todo produto (nome, marca, categoria, descrição, imagens, selo, destaque).
+// Usado em PerfumeForm e ClothingForm; os nomes dos inputs são lidos por baseFromForm.
+
+/**
+ * Props: `categories` alimenta o select; `initial` preenche os valores
+ * ao editar (vazio no cadastro).
+ */
 export default function BaseFields({
   categories,
   initial,
@@ -67,6 +74,7 @@ export default function BaseFields({
         />
       </Field>
 
+      {/* Checkbox: só chega no FormData quando marcado (valor "on") */}
       <label className="flex items-center gap-2 self-center text-sm">
         <input
           type="checkbox"

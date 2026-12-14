@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import { db } from "./index";
 import { users } from "./schema";
 
+// Promove uma conta existente a administrador. Rodar: npm run db:admin -- email@exemplo.com
+// A conta precisa ter sido criada antes, em /cadastrar.
+
 async function main() {
   const email = process.argv[2]?.trim().toLowerCase();
 

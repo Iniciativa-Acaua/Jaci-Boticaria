@@ -9,11 +9,17 @@ import { hashPassword, verifyPassword } from "./password";
 import { safeNext } from "./redirect";
 import { createSession, destroySession } from "./session";
 
+// Server actions de cadastro, login e logout.
+
+// Estado devolvido ao formulário (useActionState): mensagem de erro e os campos
+// digitados para repreencher o form (nunca inclui senha).
 export type AuthState = {
   error?: string;
   fields?: { name?: string; email?: string };
 };
 
+// Validação do cadastro: e-mail normalizado (trim + minúsculas) e senha de 8 a 128
+// caracteres (o teto evita custo excessivo no scrypt); confirmação deve ser igual.
 const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Informe seu nome"),
@@ -29,13 +35,19 @@ const registerSchema = z
     path: ["confirm"],
   });
 
+// Lê um campo do FormData como string (vazio se ausente ou se for arquivo).
 const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
 
+// Extrai o código de erro do Postgres (o Drizzle pode embrulhar o erro em `cause`).
 function pgCode(e: unknown) {
   const err = e as { code?: string; cause?: { code?: string } };
   return err?.code ?? err?.cause?.code;
 }
 
+/**
+ * Cria a conta de cliente, abre a sessão e redireciona para `next` (validado
+ * por safeNext). Em caso de erro, devolve a mensagem e os campos digitados.
+ */
 export async function registerAction(
   _prev: AuthState,
   formData: FormData,
@@ -62,6 +74,7 @@ export async function registerAction(
       .returning({ id: users.id });
     userId = created.id;
   } catch (e) {
+    // 23505 = violação de unicidade: o e-mail já está cadastrado
     if (pgCode(e) === "23505") {
       return { error: "Já existe uma conta com esse e-mail", fields };
     }
@@ -73,6 +86,10 @@ export async function registerAction(
   redirect(safeNext(formData.get("next")));
 }
 
+/**
+ * Autentica por e-mail e senha. Contas bloqueadas não entram. Após o login,
+ * admin vai para o painel por padrão; os demais para a home (ou para `next`).
+ */
 export async function loginAction(
   _prev: AuthState,
   formData: FormData,
@@ -97,6 +114,7 @@ export async function loginAction(
     .limit(1);
 
   // Mesmo sem usuário, gasta o mesmo tempo, para não revelar quais e-mails existem
+  // (mitiga enumeração de contas por temporização)
   const valid = user?.passwordHash
     ? await verifyPassword(password, user.passwordHash)
     : (await hashPassword(password), false);
@@ -104,6 +122,8 @@ export async function loginAction(
   if (!user || !valid) {
     return { error: "E-mail ou senha incorretos", fields };
   }
+  // A checagem de bloqueio vem depois da senha, para não revelar o estado da conta
+  // a quem não a conhece
   if (user.status === "blocked") {
     return {
       error: "Esta conta está bloqueada. Entre em contato com o suporte.",
@@ -120,6 +140,7 @@ export async function loginAction(
   );
 }
 
+// Encerra a sessão atual (apaga no banco e o cookie) e volta para a home.
 export async function logoutAction() {
   await destroySession();
   redirect("/");

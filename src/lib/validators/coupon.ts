@@ -1,16 +1,21 @@
 import { z } from "zod";
 
+// Esquemas zod de cupom. Um cupom é percentual OU de valor fixo, nunca os dois.
+
+// Código em maiúsculas, de 3 a 24 caracteres (letras, números e hífen)
 const code = z
   .string()
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9-]{3,24}$/, "O código deve ter de 3 a 24 letras, números ou hífens");
 
+// Data de validade como "AAAA-MM-DD" (null = sem validade); vale até 23:59 de São Paulo
 const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Data de validade inválida")
   .nullable();
 
+// Limite total de usos (null = ilimitado); ao atingi-lo o cupom fica esgotado
 const maxUses = z
   .number()
   .int("O limite de usos deve ser um número inteiro")
@@ -20,7 +25,8 @@ const maxUses = z
 
 const common = { code, expiresAt: day, maxUses, isActive: z.boolean() };
 
-// Cupom personalizado: porcentagem ou valor fixo (em centavos)
+// Cupom personalizado: porcentagem ou valor fixo (em centavos).
+// Discriminado por "kind": cada variante só aceita o seu próprio campo de desconto.
 export const couponSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("percent"),
@@ -44,7 +50,7 @@ export const couponSchema = z.discriminatedUnion("kind", [
 
 export type CouponInput = z.infer<typeof couponSchema>;
 
-// Gerador aleatório
+// Gerador aleatório de cupom percentual; `days` é a validade em dias (null = sem validade)
 export const generateSchema = z.object({
   percent: z
     .number()

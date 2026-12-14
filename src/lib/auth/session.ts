@@ -6,12 +6,20 @@ import { cache } from "react";
 import { db } from "@/db";
 import { sessions, users } from "@/db/schema";
 
+// Sessões no servidor: o cookie guarda um token aleatório e o banco guarda só o
+// sha256 dele (um vazamento do banco não permite forjar cookies).
+
 const COOKIE = "essencia_session";
 const DURATION_MS = 1000 * 60 * 60 * 24 * 30; // 30 dias
 
+// sha256 do token; é o id da sessão na tabela `sessions`
 const hash = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
+/**
+ * Cria a sessão do usuário: gera um token de 32 bytes, grava o hash no banco e
+ * envia o token no cookie. Efeito colateral: define o cookie da resposta.
+ */
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + DURATION_MS);
@@ -20,13 +28,14 @@ export async function createSession(userId: string) {
 
   (await cookies()).set(COOKIE, token, {
     httpOnly: true, // o JavaScript do navegador não enxerga o cookie
-    sameSite: "lax",
+    sameSite: "lax", // protege contra CSRF em requisições de outros sites
     secure: process.env.NODE_ENV === "production",
     path: "/",
     expires: expiresAt,
   });
 }
 
+// Encerra a sessão atual: remove a linha do banco (se houver token) e apaga o cookie.
 export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
@@ -34,7 +43,8 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
-// Encerra as sessões de um usuário (todas, ou todas menos uma)
+// Encerra as sessões de um usuário (todas, ou todas menos uma).
+// Usado, por exemplo, ao trocar a senha ou bloquear a conta.
 export async function destroyUserSessions(userId: string, exceptSessionId?: string) {
   await db
     .delete(sessions)
@@ -52,6 +62,8 @@ export async function getCurrentSessionId() {
 }
 
 // Usuário logado (ou null). O cache() evita repetir a consulta na mesma requisição.
+// Sessão expirada ou de usuário bloqueado é apagada na hora e conta como deslogado.
+// O status não é exposto no retorno.
 export const getCurrentUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
