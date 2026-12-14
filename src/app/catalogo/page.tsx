@@ -3,7 +3,7 @@ import CatalogSkeleton from "@/components/catalog/CatalogSkeleton";
 import CatalogView from "@/components/catalog/CatalogView";
 import type { SearchParams } from "@/lib/domain/catalog-params";
 
-export default function CatalogoPage({
+export default function CatalogPage({
   searchParams,
 }: {
   searchParams: Promise<SearchParams>;

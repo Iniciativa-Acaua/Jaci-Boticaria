@@ -38,7 +38,7 @@ async function Favorites() {
   );
 }
 
-export default function FavoritosPage() {
+export default function FavoritesPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <h1 className="mb-5 font-serif text-3xl sm:text-4xl">Meus favoritos</h1>

@@ -15,7 +15,7 @@ async function Guard({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function ContaLayout({ children }: { children: React.ReactNode }) {
+export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<div className="mx-auto h-[600px] max-w-6xl animate-pulse px-4 py-8" />}>
       <Guard>{children}</Guard>

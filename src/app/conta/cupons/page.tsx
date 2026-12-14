@@ -88,7 +88,7 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function MeusCuponsPage({ searchParams }: Props) {
+export default function MyCouponsPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<div className="h-[500px] animate-pulse rounded-3xl bg-blush" />}>
       <Content searchParams={searchParams} />

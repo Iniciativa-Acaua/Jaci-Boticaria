@@ -2,7 +2,7 @@
 
 import { TriangleAlert } from "lucide-react";
 
-export default function Error({
+export default function ErrorPage({
   reset,
 }: {
   error: Error & { digest?: string };

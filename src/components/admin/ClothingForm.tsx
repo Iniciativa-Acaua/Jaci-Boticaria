@@ -11,19 +11,19 @@ import {
   str,
   toInt,
   type CategoryOption,
-  type RoupaInitial,
+  type ClothingInitial,
 } from "./form-utils";
 import { Field, inputClass, Section, SubmitBar } from "./ui";
 import VariantRows from "./VariantRows";
 
-export default function RoupaForm({
+export default function ClothingForm({
   categories,
   initial,
   productId,
   onDone,
 }: {
   categories: CategoryOption[];
-  initial?: RoupaInitial; // presente ao editar
+  initial?: ClothingInitial; // presente ao editar
   productId?: string; // presente ao editar
   onDone: (name: string) => void;
 }) {

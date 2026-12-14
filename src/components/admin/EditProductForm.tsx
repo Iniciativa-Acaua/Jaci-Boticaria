@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { EditableProduct } from "@/lib/queries/admin";
 import type { CategoryOption } from "./form-utils";
 import PerfumeForm from "./PerfumeForm";
-import RoupaForm from "./RoupaForm";
+import ClothingForm from "./ClothingForm";
 
 export default function EditProductForm({
   productId,
@@ -26,7 +26,7 @@ export default function EditProductForm({
       onDone={done}
     />
   ) : (
-    <RoupaForm
+    <ClothingForm
       categories={categories}
       initial={data}
       productId={productId}

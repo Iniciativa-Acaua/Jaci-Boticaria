@@ -35,7 +35,7 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function CadastrarPage({ searchParams }: Props) {
+export default function RegisterPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<div className="h-[640px]" />}>
       <Content searchParams={searchParams} />

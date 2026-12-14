@@ -54,7 +54,7 @@ export const perfumeSchema = z.object({
     .min(1, "Adicione ao menos um volume"),
 });
 
-export const roupaSchema = z.object({
+export const clothingSchema = z.object({
   type: z.literal("roupa"),
   ...baseFields,
   gender: z.enum(GENDER_VALUES, "Selecione o público"),
@@ -76,7 +76,7 @@ export const roupaSchema = z.object({
 
 export const productSchema = z.discriminatedUnion("type", [
   perfumeSchema,
-  roupaSchema,
+  clothingSchema,
 ]);
 
 export type ProductInput = z.infer<typeof productSchema>;

@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { ProductType } from "@/lib/domain/product-options";
 import type { CategoryOption } from "./form-utils";
 import PerfumeForm from "./PerfumeForm";
-import RoupaForm from "./RoupaForm";
+import ClothingForm from "./ClothingForm";
 
 const TYPE_OPTIONS = [
   {
@@ -113,7 +113,7 @@ export default function ProductForm({
         />
       )}
       {type === "roupa" && (
-        <RoupaForm
+        <ClothingForm
           categories={categories.filter((c) => c.type === "roupa")}
           onCreated={handleCreated}
         />

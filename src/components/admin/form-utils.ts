@@ -71,7 +71,7 @@ export type PerfumeInitial = BaseInitial & {
   baseNotes: string[];
 };
 
-export type RoupaInitial = BaseInitial & {
+export type ClothingInitial = BaseInitial & {
   gender: string;
   material: string;
   fit: string;

@@ -35,7 +35,7 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function EntrarPage({ searchParams }: Props) {
+export default function LoginPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<div className="h-[520px]" />}>
       <Content searchParams={searchParams} />

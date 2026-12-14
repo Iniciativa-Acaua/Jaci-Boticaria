@@ -44,7 +44,7 @@ function Channel({
   );
 }
 
-export default function ContatoPage() {
+export default function ContactPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-12 px-4 py-6">
       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blush via-[#f9e4e8] to-[#f2c6d2] px-6 py-10 sm:px-10 sm:py-14">

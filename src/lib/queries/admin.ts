@@ -24,7 +24,7 @@ import {
 } from "@/db/schema";
 import type {
   PerfumeInitial,
-  RoupaInitial,
+  ClothingInitial,
 } from "@/components/admin/form-utils";
 import { requireAdmin } from "@/lib/auth/guard";
 import type { ProductType } from "@/lib/domain/product-options";
@@ -151,7 +151,7 @@ export async function getAdminProducts(opts: {
 
 export type EditableProduct =
   | ({ type: "perfume"; slug: string } & PerfumeInitial)
-  | ({ type: "roupa"; slug: string } & RoupaInitial);
+  | ({ type: "roupa"; slug: string } & ClothingInitial);
 
 export async function getProductForEdit(id: string): Promise<EditableProduct | null> {
   await requireAdmin();

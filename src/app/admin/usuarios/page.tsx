@@ -40,9 +40,9 @@ async function Content({ searchParams }: Props) {
   const statusParam = one(sp.status);
   const status =
     statusParam === "ativo" ? "active" : statusParam === "bloqueado" ? "blocked" : undefined;
-  const tipoParam = one(sp.tipo);
+  const typeParam = one(sp.tipo);
   const role =
-    tipoParam === "admin" ? "admin" : tipoParam === "usuario" ? "customer" : undefined;
+    typeParam === "admin" ? "admin" : typeParam === "usuario" ? "customer" : undefined;
   const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
 
   const { items, total, totalPages, stats } = await getAdminUsers({
@@ -56,7 +56,7 @@ async function Content({ searchParams }: Props) {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (status) p.set("status", statusParam!);
-    if (role) p.set("tipo", tipoParam!);
+    if (role) p.set("tipo", typeParam!);
     if (n > 1) p.set("page", String(n));
     const qs = p.toString();
     return qs ? `/admin/usuarios?${qs}` : "/admin/usuarios";
@@ -138,7 +138,7 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function AdminUsuariosPage({ searchParams }: Props) {
+export default function AdminUsersPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
       <Suspense fallback={<div className="h-[600px] animate-pulse rounded-3xl bg-blush" />}>
