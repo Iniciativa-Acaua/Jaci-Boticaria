@@ -4,10 +4,14 @@ import { orderStatusEnum, paymentMethodEnum } from "./enums";
 import { createdAt, id, updatedAt } from "./helpers";
 import { users } from "./users";
 
+// Pedidos. Valores em CENTAVOS; total = subtotal + frete - desconto.
+// O endereço de entrega é copiado para o pedido (ship_*), então editar ou apagar
+// o endereço do cliente não altera pedidos antigos. Usuário e cupom não têm cascata.
 export const orders = pgTable(
   "orders",
   {
     id: id(),
+    // Número sequencial amigável do pedido (identidade gerada pelo banco)
     number: integer("number").notNull().unique().generatedAlwaysAsIdentity(),
     userId: uuid("user_id")
       .notNull()

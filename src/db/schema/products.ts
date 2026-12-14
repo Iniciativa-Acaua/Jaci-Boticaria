@@ -3,7 +3,9 @@ import { categories } from "./categories";
 import { productTypeEnum } from "./enums";
 import { createdAt, id, updatedAt } from "./helpers";
 
-// Dados comuns a qualquer produto
+// Dados comuns a qualquer produto. Detalhes específicos ficam em perfume_details/clothing_details;
+// preço e estoque ficam nas variações (product_variants).
+// A categoria não tem cascata: não dá para apagar uma categoria que ainda tem produtos.
 export const products = pgTable(
   "products",
   {
@@ -17,6 +19,7 @@ export const products = pgTable(
       .notNull()
       .references(() => categories.id),
     badge: text("badge"), // "Mais vendido"
+    // Destaque na home; isActive = false esconde o produto da loja sem apagá-lo
     isFeatured: boolean("is_featured").notNull().default(false),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: createdAt(),

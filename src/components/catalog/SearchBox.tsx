@@ -4,11 +4,15 @@ import { Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 
+// Campo de busca do catálogo. O termo vive na URL (?q=), então a busca é compartilhável e
+// funciona com voltar/avançar. Usado no cabeçalho de CatalogView.
 export default function SearchBox() {
   const { sp, update } = useUrlState();
   const urlValue = sp.get("q") ?? "";
+  // Valor local do input: permite digitar sem esperar a URL atualizar
   const [value, setValue] = useState(urlValue);
   const inputRef = useRef<HTMLInputElement>(null);
+  // ?buscar=1 (vindo do ícone de busca do menu/TabBar) foca o campo ao abrir a página
   const autoFocus = sp.get("buscar") === "1";
 
   // Se o filtro mudar por fora (chip, "limpar tudo"), acompanha, sem atrapalhar quem está digitando
@@ -30,6 +34,7 @@ export default function SearchBox() {
   }, [value]);
 
   return (
+    // Enter envia na hora, sem esperar o atraso do efeito acima
     <form
       role="search"
       onSubmit={(e) => {
@@ -54,6 +59,7 @@ export default function SearchBox() {
         aria-label="Buscar produtos"
         className="w-full bg-transparent text-sm outline-none placeholder:text-ink/40 [&::-webkit-search-cancel-button]:hidden"
       />
+      {/* Botão de limpar próprio (o nativo do input type=search está escondido via CSS) */}
       {value && (
         <button
           type="button"

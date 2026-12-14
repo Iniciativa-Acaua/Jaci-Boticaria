@@ -1,6 +1,8 @@
 import { boolean, integer, pgTable, text } from "drizzle-orm/pg-core";
 import { id } from "./helpers";
 
+// Banners do carrossel da home, gerenciados no admin. ctaLabel/ctaHref formam o botão
+// de chamada para ação (opcional); position define a ordem; isActive oculta sem apagar.
 export const banners = pgTable("banners", {
   id: id(),
   title: text("title").notNull(),

@@ -1,7 +1,11 @@
+// Redimensiona e converte imagens para WebP no navegador, antes do upload.
+
 const MAX_SIDE = 1600; // tamanho padrão (fotos de produto)
 
 // Reduz e converte para WebP antes de enviar. Se algo falhar, envia a original.
 // O segundo parâmetro é o lado maior da imagem, em pixels (padrão: 1600).
+// Só roda no cliente (usa canvas e createImageBitmap). Retorna o arquivo novo,
+// ou o original se não for JPEG/PNG/WebP, se já for pequeno ou se o WebP não compensar.
 export async function prepareImage(
   file: File,
   maxSide = MAX_SIDE,
@@ -10,6 +14,7 @@ export async function prepareImage(
 
   try {
     const bitmap = await createImageBitmap(file);
+    // Nunca aumenta a imagem: escala máxima é 1
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
 
     // Já é pequena: não vale reprocessar
@@ -30,6 +35,7 @@ export async function prepareImage(
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/webp", 0.86),
     );
+    // Se o WebP não ficou menor, mantém a original (qualidade 0.86)
     if (!blob || blob.size >= file.size) return file;
 
     return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", {

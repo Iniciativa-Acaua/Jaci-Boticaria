@@ -4,6 +4,8 @@ import { ChevronDown } from "lucide-react";
 import { SORTS } from "@/lib/domain/catalog-params";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 
+// Seletor de ordenação do catálogo; grava ?ordenar= na URL. Usado na barra de ferramentas de CatalogView.
+// value: ordenação atual; "novos" é o padrão e por isso não aparece na URL. O rótulo "Ordenar por" some no mobile.
 export default function SortSelect({ value }: { value: string }) {
   const { update } = useUrlState();
 

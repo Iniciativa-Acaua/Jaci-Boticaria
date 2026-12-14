@@ -1,5 +1,11 @@
 import { ChevronDown } from "lucide-react";
 
+// Select estilizado (pílula com seta) usado nos filtros das tabelas de cupons e usuários.
+
+/**
+ * Props: `value`/`onChange` controlam o valor; `label` vira aria-label
+ * (o select não tem rótulo visível); `children` são as <option>.
+ */
 export default function FilterSelect({
   value,
   onChange,

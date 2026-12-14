@@ -2,8 +2,16 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/session";
 
+// Route handler de upload de imagens de produtos para o Vercel Blob (upload direto do navegador).
+// Usado pelo formulário de produtos do admin; só administradores podem gerar o token.
+
+/**
+ * POST: recebe o corpo do protocolo handleUpload e devolve o token/resultado em JSON.
+ * Responde 403 sem permissão e 400 em falha no envio.
+ */
 export async function POST(request: Request) {
   const user = await getCurrentUser();
+  // Permissão: apenas role "admin".
   if (user?.role !== "admin") {
     return NextResponse.json({ error: "Sem permissão" }, { status: 403 });
   }
@@ -14,6 +22,7 @@ export async function POST(request: Request) {
     const json = await handleUpload({
       body,
       request,
+      // Restrições aplicadas ao token: só imagens, com tamanho máximo.
       onBeforeGenerateToken: async () => ({
         allowedContentTypes: [
           "image/jpeg",

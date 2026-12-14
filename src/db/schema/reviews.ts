@@ -12,6 +12,8 @@ import { createdAt, id } from "./helpers";
 import { products } from "./products";
 import { users } from "./users";
 
+// Avaliações de produtos: no máximo uma por usuário em cada produto (índice único),
+// nota de 1 a 5 (check). Apagadas em cascata com o usuário ou o produto.
 export const reviews = pgTable(
   "reviews",
   {

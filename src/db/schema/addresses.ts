@@ -2,6 +2,7 @@ import { boolean, index, pgTable, text, uuid, varchar } from "drizzle-orm/pg-cor
 import { id } from "./helpers";
 import { users } from "./users";
 
+// Endereços de entrega do usuário (vários por conta; apagados em cascata com ele).
 export const addresses = pgTable(
   "addresses",
   {
@@ -9,6 +10,7 @@ export const addresses = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    // Apelido opcional, ex.: "Casa", "Trabalho"
     label: text("label"),
     recipient: text("recipient").notNull(),
     zipCode: text("zip_code").notNull(),
@@ -17,6 +19,7 @@ export const addresses = pgTable(
     complement: text("complement"),
     neighborhood: text("neighborhood").notNull(),
     city: text("city").notNull(),
+    // UF com 2 letras
     state: varchar("state", { length: 2 }).notNull(),
     isDefault: boolean("is_default").notNull().default(false),
   },

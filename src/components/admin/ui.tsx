@@ -1,9 +1,13 @@
 import { Loader2 } from "lucide-react";
 import type { ReactNode } from "react";
 
+// Peças visuais compartilhadas pelos formulários do admin (input, campo, seção e barra de envio).
+
+// Classes Tailwind padrão para input, select e textarea
 export const inputClass =
   "w-full rounded-xl border border-ink/10 bg-cream/40 px-3.5 py-2.5 text-sm outline-none transition placeholder:text-ink/35 hover:border-ink/25 focus:border-rose focus:bg-white focus:ring-4 focus:ring-rose/15";
 
+// Rótulo + controle + dica opcional; o <label> envolve o filho, então clicar no texto foca o campo
 export function Field({
   label,
   hint,
@@ -24,6 +28,7 @@ export function Field({
   );
 }
 
+// Cartão com título e descrição opcional que agrupa campos do formulário
 export function Section({
   title,
   description,
@@ -46,6 +51,7 @@ export function Section({
   );
 }
 
+// Barra de envio (fixa no rodapé no desktop): mostra erro da action e desabilita o botão enquanto `pending`
 export function SubmitBar({
   pending,
   error,

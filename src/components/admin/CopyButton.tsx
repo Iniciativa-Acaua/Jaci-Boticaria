@@ -3,6 +3,9 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
+// Botão que copia um texto (ex.: código de cupom) e mostra um check por 2s.
+
+/** Props: `text` é o que será copiado; `label` serve de aria-label/tooltip. */
 export default function CopyButton({
   text,
   label = "Copiar código",
@@ -12,6 +15,7 @@ export default function CopyButton({
   label?: string;
   className?: string;
 }) {
+  // Controla o ícone de "copiado" (volta ao normal após 2s)
   const [copied, setCopied] = useState(false);
 
   async function copy() {

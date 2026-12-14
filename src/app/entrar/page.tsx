@@ -6,12 +6,16 @@ import { safeNext } from "@/lib/auth/redirect";
 import { getCurrentUser } from "@/lib/auth/session";
 import Link from "next/link";
 
+// Página de login (/entrar). Aceita ?next= para voltar ao destino após autenticar.
+// Quem já está logado é redirecionado direto.
 type Props = { searchParams: Promise<{ next?: string | string[] }> };
 
 async function Content({ searchParams }: Props) {
   const [{ next }, user] = await Promise.all([searchParams, getCurrentUser()]);
+  // safeNext valida o ?next= (evita open redirect); vazio se inválido.
   const target = safeNext(next, "");
 
+  // Já autenticado: não mostra o formulário, segue para o destino ou a home.
   if (user) redirect(target || "/");
 
   return (
@@ -21,6 +25,7 @@ async function Content({ searchParams }: Props) {
       footer={
         <>
           Ainda não tem conta?{" "}
+          {/* Preserva o destino ao alternar para o cadastro. */}
           <Link
             href={target ? `/cadastrar?next=${encodeURIComponent(target)}` : "/cadastrar"}
             className="font-medium text-rose hover:underline"
@@ -35,7 +40,8 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function EntrarPage({ searchParams }: Props) {
+// Casca síncrona: o acesso a searchParams e à sessão fica em Content, sob Suspense.
+export default function LoginPage({ searchParams }: Props) {
   return (
     <Suspense fallback={<div className="h-[520px]" />}>
       <Content searchParams={searchParams} />

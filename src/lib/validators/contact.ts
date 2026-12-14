@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { SUBJECTS } from "@/lib/domain/contact";
 
+// Esquema zod do formulário de contato (assunto restrito à lista de SUBJECTS).
+// Telefone é opcional: vazio vira null.
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "Informe seu nome").max(80, "O nome é longo demais"),
   email: z.string().trim().toLowerCase().email("E-mail inválido"),

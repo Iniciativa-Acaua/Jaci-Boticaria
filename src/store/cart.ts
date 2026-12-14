@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+// Carrinho do cliente (Zustand), persistido em localStorage na chave
+// "essencia-cart". Cada item representa uma variação de produto.
+/** Item do carrinho: cópia dos dados da variação no momento em que foi adicionada. */
 export type CartItem = {
   variantId: string;
   productId: string;
@@ -16,8 +19,11 @@ export type CartItem = {
 
 type CartState = {
   items: CartItem[];
+  // Controla a gaveta do carrinho (não persistido)
   isOpen: boolean;
+  // Soma à quantidade existente (ou cria o item), limitada ao estoque; abre a gaveta
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
+  // Define a quantidade, mantida entre 1 e o estoque do item
   setQuantity: (variantId: string, quantity: number) => void;
   removeItem: (variantId: string) => void;
   clear: () => void;
@@ -35,6 +41,7 @@ export const useCart = create<CartState>()(
         set((state) => {
           const existing = state.items.find((i) => i.variantId === item.variantId);
 
+          // Item já no carrinho: atualiza o estoque conhecido e soma, sem passar dele
           if (existing) {
             return {
               isOpen: true,

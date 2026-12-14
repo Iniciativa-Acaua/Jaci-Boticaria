@@ -4,6 +4,9 @@ import type { AdminProductRow } from "@/lib/queries/admin";
 import { formatPrice } from "@/lib/utils/format";
 import ProductRowActions from "./ProductRowActions";
 
+// Tabela de produtos do admin (lista em /admin/produtos), com preço, estoque, status e ações.
+
+// Miniatura do produto; sem imagem, mostra um ícone conforme o tipo
 function Thumb({ row }: { row: AdminProductRow }) {
   const Icon = row.type === "roupa" ? Shirt : FlaskRound;
   return (
@@ -18,6 +21,7 @@ function Thumb({ row }: { row: AdminProductRow }) {
   );
 }
 
+/** Props: `items` são as linhas já agregadas por produto (menor preço, estoque total, nº de variações). */
 export default function ProductsTable({ items }: { items: AdminProductRow[] }) {
   return (
     <div className="overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-ink/10">
@@ -35,6 +39,7 @@ export default function ProductsTable({ items }: { items: AdminProductRow[] }) {
 
         <tbody className="divide-y divide-ink/10">
           {items.map((row) => (
+            // Linhas de produtos inativos ficam com fundo levemente acinzentado
             <tr key={row.id} className={row.isActive ? "" : "bg-ink/[0.03]"}>
               <td className="px-4 py-3">
                 <div className="flex items-center gap-3">

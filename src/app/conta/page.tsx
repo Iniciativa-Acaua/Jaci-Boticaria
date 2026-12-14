@@ -169,7 +169,7 @@ async function Content() {
   );
 }
 
-export default function MinhaContaPage() {
+export default function AccountPage() {
   return (
     <Suspense fallback={<div className="h-[500px] animate-pulse rounded-3xl bg-blush" />}>
       <Content />

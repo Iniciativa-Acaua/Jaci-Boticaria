@@ -10,6 +10,10 @@ import {
 } from "@/lib/domain/product-options";
 import { getProductBySlug } from "@/lib/queries/catalog";
 
+// Página de detalhe do produto (/produto/[slug]): galeria, compra, descrição e ficha técnica.
+// Serve tanto perfumes quanto roupas; a ficha muda conforme o tipo.
+
+// Linha "rótulo / valor" da lista de detalhes.
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4 border-b border-ink/10 py-3 text-sm last:border-0">
@@ -19,11 +23,14 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
+// Conteúdo dinâmico: resolve o slug da URL e busca o produto no banco.
 async function ProductContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
+  // Slug inexistente (ou produto indisponível na consulta): mostra a página 404.
   if (!product) notFound();
 
+  // Tipo do produto ("perfume" ou "clothing"), define o comportamento da compra.
   const kind = product.type;
 
   return (
@@ -45,6 +52,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
               {product.name}
             </h1>
 
+            {/* Avaliação só aparece se houver nota; estrelas preenchidas pela nota arredondada. */}
             {product.rating !== null && (
               <p className="mt-3 flex items-center gap-2 text-sm text-ink/60">
                 <span className="flex text-amber-500">
@@ -64,6 +72,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
             )}
           </div>
 
+          {/* Sem variantes (tamanho/cor/volume) não há o que comprar. */}
           {product.variants.length > 0 ? (
             <ProductPurchase
               product={{
@@ -87,6 +96,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
           <div>
             <h2 className="mb-1 font-serif text-xl">Detalhes</h2>
             <dl>
+              {/* Ficha de perfume: presente só quando o produto é perfume. */}
               {product.perfume && (
                 <>
                   <DetailRow
@@ -116,6 +126,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
                 </>
               )}
 
+              {/* Ficha de roupa: presente só quando o produto é roupa. */}
               {product.clothing && (
                 <>
                   <DetailRow
@@ -140,6 +151,7 @@ async function ProductContent({ params }: { params: Promise<{ slug: string }> })
   );
 }
 
+// Placeholder exibido enquanto o produto carrega.
 function ProductSkeleton() {
   return (
     <div className="mx-auto grid max-w-7xl animate-pulse gap-10 px-4 py-8 lg:grid-cols-2">
@@ -153,6 +165,7 @@ function ProductSkeleton() {
   );
 }
 
+// Casca da rota: repassa params (Promise) ao conteúdo, que é lido sob Suspense.
 export default function ProductPage({
   params,
 }: {

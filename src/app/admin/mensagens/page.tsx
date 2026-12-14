@@ -156,7 +156,7 @@ async function Content({ searchParams }: Props) {
   );
 }
 
-export default function AdminMensagensPage({ searchParams }: Props) {
+export default function AdminMessagesPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
       <Suspense fallback={<div className="h-[600px] animate-pulse rounded-3xl bg-blush" />}>

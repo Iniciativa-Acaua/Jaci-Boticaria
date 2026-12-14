@@ -1,3 +1,5 @@
+// Esqueleto de carregamento do catálogo (loading da rota /catalogo): imita cabeçalho, painel
+// lateral (só no desktop) e 6 cards, com as mesmas proporções de CatalogView para evitar salto de layout.
 export default function CatalogSkeleton() {
   return (
     <div className="mx-auto max-w-7xl animate-pulse space-y-8 px-4 py-6">

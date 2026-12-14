@@ -7,12 +7,17 @@ import { formatPrice } from "@/lib/utils/format";
 import { GENDER_LABELS, GENDER_VALUES } from "@/lib/domain/product-options";
 import { useUrlState } from "@/lib/hooks/use-url-state";
 
+// Painel de filtros do catálogo (tipo, ofertas, categoria, preço, tamanho, volume, gênero, marca).
+// Todo filtro é gravado na URL via useUrlState; fica dentro da gaveta no mobile e na lateral no desktop (ver FiltersLayout).
+
+// Opções do seletor de tipo; valor vazio significa "sem filtro de tipo"
 const TYPES = [
   { value: "", label: "Todos" },
   { value: "perfume", label: "Perfumes" },
   { value: "roupa", label: "Roupas" },
 ];
 
+// Seção recolhível (details nativo) que agrupa um filtro; começa aberta
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details open className="group border-b border-ink/10 py-4 first:pt-0 last:border-0">
@@ -28,6 +33,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+// Checkbox com rótulo usado nos filtros de múltipla escolha e nas ofertas
 function Check({
   label,
   checked,
@@ -50,6 +56,12 @@ function Check({
   );
 }
 
+/**
+ * Props:
+ * - facets: opções disponíveis (categorias, tamanhos, volumes, marcas e faixa de preço),
+ *   calculadas no servidor conforme o tipo selecionado.
+ * - activeCount: número de filtros ativos; controla o botão "Limpar".
+ */
 export default function FilterPanel({
   facets,
   activeCount,
@@ -57,6 +69,7 @@ export default function FilterPanel({
   facets: CatalogFacets;
   activeCount: number;
 }) {
+  // pending: transição de navegação em andamento (painel fica semitransparente)
   const { sp, pathname, pending, update, router } = useUrlState();
 
   const has = (key: string, value: string) => sp.getAll(key).includes(value);
@@ -76,12 +89,14 @@ export default function FilterPanel({
   const flag = (key: string) =>
     update((p) => (p.get(key) === "1" ? p.delete(key) : p.set(key, "1")));
 
+  // Valores atuais lidos da URL; range é a faixa de preço existente no catálogo (só informativa)
   const tipo = sp.get("tipo") ?? "";
   const [min, max] = [sp.get("min") ?? "", sp.get("max") ?? ""];
   const range = facets.priceRange;
 
   return (
     <div className={`transition-opacity ${pending ? "opacity-60" : ""}`}>
+      {/* "Limpar" remove todos os parâmetros da URL, mantendo apenas o caminho */}
       <div className="mb-4 flex items-center justify-between lg:mb-5">
         <h2 className="font-serif text-xl">Filtros</h2>
         {activeCount > 0 && (
@@ -154,6 +169,7 @@ export default function FilterPanel({
         </Group>
       )}
 
+      {/* Preço: só aplica ao enviar o formulário (evita navegar a cada tecla); valores vazios removem o filtro */}
       <Group title="Preço">
         <form
           onSubmit={(e) => {
@@ -209,6 +225,7 @@ export default function FilterPanel({
         </form>
       </Group>
 
+      {/* Tamanho e volume só aparecem quando o tipo selecionado possui essas opções (roupa e perfume, respectivamente) */}
       {facets.sizes.length > 0 && (
         <Group title="Tamanho">
           <div className="flex flex-wrap gap-2">
@@ -277,7 +294,8 @@ export default function FilterPanel({
   );
 }
 
-// Lista de marcas com busca, para quando houver muitas
+// Lista de marcas com busca, para quando houver muitas (o campo de busca só aparece com mais de 8 marcas).
+// O termo digitado é apenas local: filtra a lista exibida, não a URL.
 function BrandList({
   brands,
   checked,
