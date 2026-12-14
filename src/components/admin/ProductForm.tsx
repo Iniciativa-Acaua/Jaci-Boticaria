@@ -109,13 +109,13 @@ export default function ProductForm({
       {type === "perfume" && (
         <PerfumeForm
           categories={categories.filter((c) => c.type === "perfume")}
-          onCreated={handleCreated}
+          onDone={handleCreated}
         />
       )}
       {type === "roupa" && (
         <ClothingForm
           categories={categories.filter((c) => c.type === "roupa")}
-          onCreated={handleCreated}
+          onDone={handleCreated}
         />
       )}
     </div>
