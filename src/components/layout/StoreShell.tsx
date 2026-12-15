@@ -8,7 +8,18 @@ import Footer from "./Footer";
 import Header from "./Header";
 import Nav from "./Nav";
 
-// Mostra o visual da loja em todas as páginas, menos no painel admin
+// Renderiza o conteúdo só fora do painel admin (/admin tem o próprio visual).
+// Lê o pathname, que em rotas com parâmetro (ex.: /produto/[slug]) só existe
+// em tempo de requisição; por isso SEMPRE deve ficar dentro de <Suspense>.
+function StoreOnly({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+  return <>{children}</>;
+}
+
+// Casca da loja: aviso, cabeçalho, navegação, rodapé, carrinho e barra mobile.
+// O conteúdo da página (children) é renderizado uma única vez, fora dos
+// Suspense, para não bloquear nem duplicar a página.
 export default function StoreShell({
   userMenu,
   mobileNav,
@@ -18,11 +29,8 @@ export default function StoreShell({
   mobileNav: ReactNode;
   children: ReactNode;
 }) {
-  const pathname = usePathname();
-
-  if (pathname.startsWith("/admin")) return <>{children}</>;
-
-  return (
+  // Topo da loja (também usado como fallback enquanto o pathname não é conhecido)
+  const top = (
     <>
       <AnnouncementBar />
       <Header userMenu={userMenu} />
@@ -33,14 +41,34 @@ export default function StoreShell({
           <Nav />
         </Suspense>
       </div>
+    </>
+  );
 
-      <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
-        <main>{children}</main>
-        <Footer />
-      </div>
+  // Rodapé com espaço extra no mobile para a barra flutuante não cobrir o conteúdo
+  const bottom = (
+    <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">
+      <Footer />
+    </div>
+  );
 
-      <CartDrawer />
-      {mobileNav}
+  return (
+    <>
+      <Suspense fallback={top}>
+        <StoreOnly>{top}</StoreOnly>
+      </Suspense>
+
+      <main>{children}</main>
+
+      <Suspense fallback={bottom}>
+        <StoreOnly>{bottom}</StoreOnly>
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <StoreOnly>
+          <CartDrawer />
+          {mobileNav}
+        </StoreOnly>
+      </Suspense>
     </>
   );
 }
