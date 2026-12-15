@@ -1,10 +1,13 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 import ProductCard from "@/components/product/ProductCard";
 import { getFavoriteIds } from "@/lib/queries/favorite";
 import { getFeaturedProducts } from "@/lib/queries/catalog";
 
+// Destaques vêm do banco: consulta a cada requisição, não durante o build.
 export default async function FeaturedProducts() {
+  await connection();
   const [items, favIds] = await Promise.all([
     getFeaturedProducts(8),
     getFavoriteIds(),
