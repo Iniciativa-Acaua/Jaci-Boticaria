@@ -89,11 +89,11 @@ export default function ProfileForm({
           </p>
         )}
 
-        <div className="flex justify-end">
+        <div className="flex sm:justify-end">
           <button
             type="submit"
             disabled={pending}
-            className="flex items-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60 sm:w-auto"
           >
             {pending ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
             {pending ? "Salvando..." : "Salvar alterações"}

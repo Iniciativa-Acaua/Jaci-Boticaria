@@ -21,7 +21,7 @@ export default function ProductCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-rose/10">
-      <div className="relative aspect-square overflow-hidden bg-gradient-to-b from-blush to-white">
+      <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-b from-blush to-white">
         <Link
           href={`/produto/${product.slug}`}
           aria-label={product.name}
@@ -31,7 +31,7 @@ export default function ProductCard({
             src={product.image}
             alt={product.name}
             type={product.type}
-            className="size-full object-contain p-4 transition duration-500 group-hover:scale-105"
+            className="size-full object-cover transition duration-500 group-hover:scale-105"
           />
         </Link>
 

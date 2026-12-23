@@ -82,15 +82,20 @@ export async function getUsedCoupons(userId: string): Promise<UsedCouponDTO[]> {
 }
 
 export async function getAccountSummary(userId: string) {
-  const [wallet, used] = await Promise.all([
+  const [wallet, used, [{ value: ordersCount }]] = await Promise.all([
     getWallet(userId),
     getUsedCoupons(userId),
+    db
+      .select({ value: count() })
+      .from(orders)
+      .where(and(eq(orders.userId, userId), ne(orders.status, "canceled"))),
   ]);
 
   return {
     available: wallet.filter((c) => c.status === "ativo").length,
     used: used.length,
     totalDiscount: used.reduce((sum, u) => sum + u.discount, 0),
+    orders: ordersCount,
   };
 }
 

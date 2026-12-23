@@ -36,6 +36,20 @@
       "when": 1795866766192,
       "tag": "0004_living_lord_hawal",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797955353811,
+      "tag": "0005_old_baron_strucker",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797957627365,
+      "tag": "0006_nifty_angel",
+      "breakpoints": true
     }
   ]
 }

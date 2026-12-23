@@ -53,7 +53,7 @@ export default function SecurityPanel({ sessionCount }: { sessionCount: number }
         <button
           type="submit"
           disabled={pwPending}
-          className="flex items-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60 sm:w-auto"
         >
           {pwPending && <Loader2 size={16} className="animate-spin" />}
           Alterar senha
@@ -80,7 +80,7 @@ export default function SecurityPanel({ sessionCount }: { sessionCount: number }
         <button
           type="submit"
           disabled={outPending || sessionCount <= 1}
-          className="rounded-full border border-ink/20 px-6 py-2.5 text-sm transition hover:border-rose hover:text-rose disabled:cursor-not-allowed disabled:opacity-40"
+          className="w-full rounded-full border border-ink/20 px-6 py-2.5 text-sm transition hover:border-rose hover:text-rose disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           Sair dos outros dispositivos
         </button>

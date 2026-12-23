@@ -1,4 +1,5 @@
-import { index, integer, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, uuid, varchar } from "drizzle-orm/pg-core";
+import type { PaymentMeta } from "../../lib/domain/checkout";
 import { coupons } from "./coupons";
 import { orderStatusEnum, paymentMethodEnum } from "./enums";
 import { createdAt, id, updatedAt } from "./helpers";
@@ -18,6 +19,8 @@ export const orders = pgTable(
       .references(() => users.id),
     status: orderStatusEnum("status").notNull().default("pending"),
     paymentMethod: paymentMethodEnum("payment_method").notNull(),
+    // Dados do pagamento (código Pix, linha do boleto, cartão mascarado etc.)
+    paymentMeta: jsonb("payment_meta").$type<PaymentMeta>(),
 
     subtotal: integer("subtotal").notNull(),
     shipping: integer("shipping").notNull().default(0),

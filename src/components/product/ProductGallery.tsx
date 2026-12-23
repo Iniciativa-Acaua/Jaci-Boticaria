@@ -12,17 +12,17 @@ export default function ProductGallery({
   const [active, setActive] = useState(0);
 
   if (images.length === 0) {
-    return <div className="aspect-square rounded-3xl bg-blush" />;
+    return <div className="aspect-[3/4] rounded-3xl bg-blush" />;
   }
 
   return (
     <div className="space-y-3">
-      <div className="aspect-square overflow-hidden rounded-3xl bg-gradient-to-b from-blush to-white">
+      <div className="aspect-[3/4] overflow-hidden rounded-3xl bg-gradient-to-b from-blush to-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={images[active].url}
           alt={images[active].alt ?? name}
-          className="size-full object-contain p-6"
+          className="size-full object-cover"
         />
       </div>
 
@@ -34,7 +34,7 @@ export default function ProductGallery({
               type="button"
               onClick={() => setActive(i)}
               aria-label={`Ver imagem ${i + 1}`}
-              className={`aspect-square overflow-hidden rounded-xl border-2 bg-blush transition ${
+              className={`aspect-[3/4] overflow-hidden rounded-xl border-2 bg-blush transition ${
                 i === active ? "border-rose" : "border-transparent hover:border-rose/40"
               }`}
             >

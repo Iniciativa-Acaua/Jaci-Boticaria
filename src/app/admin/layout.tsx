@@ -1,14 +1,15 @@
-import { ExternalLink, FlaskRound, LogOut, ShieldAlert } from "lucide-react";
+import { FlaskRound, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { logoutAction } from "@/lib/auth/actions";
+import AdminNav from "@/components/admin/AdminNav";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getUnreadMessageCount } from "@/lib/queries/message";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
 
-  if (!user) redirect("/entrar?next=/admin/produtos/novo");
+  if (!user) redirect("/entrar?next=/admin");
 
   if (user.role !== "admin") {
     return (
@@ -28,58 +29,30 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
+  const unread = await getUnreadMessageCount();
+
   return (
     <>
-      <header className="sticky top-0 z-20 bg-ink text-white">
-        <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-          <FlaskRound size={24} strokeWidth={1.3} className="text-rose" />
-          <span className="font-serif text-xl">Essência</span>
-          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-white/70">
-            Painel
-          </span>
+      <header className="sticky top-0 z-20 bg-ink text-white shadow-lg shadow-ink/10">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4">
+          <Link
+            href="/admin"
+            aria-label="Ir para o dashboard"
+            className="flex shrink-0 items-center gap-2.5 rounded-full pr-1 transition hover:opacity-85"
+          >
+            <FlaskRound size={26} strokeWidth={1.3} className="text-rose" />
+            <span className="font-serif text-xl">Essência</span>
+            <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-white/70 sm:inline">
+              Painel
+            </span>
+          </Link>
 
-          <div className="ml-auto flex items-center gap-5 text-sm">
-            <Link
-              href="/"
-              target="_blank"
-              className="flex items-center gap-1.5 text-white/70 transition hover:text-white"
-            >
-              Ver loja <ExternalLink size={14} />
-            </Link>
-            <Link
-              href="/admin/cupons"
-              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
-            >
-              Cupons
-            </Link>
-            <Link
-              href="/admin/usuarios"
-              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
-            >
-              Usuários
-            </Link>
-            <Link
-              href="/admin/mensagens"
-              className="rounded-full px-3 py-1.5 text-white/75 transition hover:bg-white/10 hover:text-white"
-            >
-              Mensagens
-            </Link>
-
-            <span className="hidden text-white/50 sm:inline">{user.name}</span>
-
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="flex items-center gap-1.5 text-white/70 transition hover:text-white"
-              >
-                Sair <LogOut size={14} />
-              </button>
-            </form>
-          </div>
+          <AdminNav userName={user.name} unread={unread} />
         </div>
       </header>
 
-      {children}
+      {/* Respiro embaixo para a barra flutuante do celular não cobrir o conteúdo */}
+      <div className="pb-24 lg:pb-0">{children}</div>
     </>
   );
 }
@@ -91,10 +64,9 @@ export default function AdminLayout({
 }) {
   return (
     <div className="min-h-screen bg-blush/50">
-      <Suspense fallback={<div className="h-14 bg-ink" />}>
+      <Suspense fallback={<div className="h-16 bg-ink" />}>
         <AdminGuard>{children}</AdminGuard>
       </Suspense>
-      
     </div>
   );
 }

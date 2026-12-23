@@ -44,7 +44,7 @@ async function Content({ searchParams }: Props) {
     <div className="space-y-6">
       <header>
         <p className="text-xs font-medium uppercase tracking-widest text-rose">Promoções</p>
-        <h1 className="mt-1 font-serif text-4xl">Meus cupons</h1>
+        <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Meus cupons</h1>
         <p className="mt-1 text-sm text-ink/60">
           Veja todos os seus cupons e acompanhe seu uso.
         </p>
@@ -52,13 +52,13 @@ async function Content({ searchParams }: Props) {
 
       <ClaimCouponForm />
 
-      <nav aria-label="Filtrar cupons" className="flex gap-2 overflow-x-auto">
+      <nav aria-label="Filtrar cupons" className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={t.key === "disponiveis" ? "/conta/cupons" : `/conta/cupons?aba=${t.key}`}
             aria-current={tab === t.key ? "page" : undefined}
-            className={`whitespace-nowrap rounded-full border px-5 py-2 text-sm transition ${
+            className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition sm:px-5 sm:py-2 sm:text-sm ${
               tab === t.key
                 ? "border-ink bg-ink text-white shadow"
                 : "border-ink/15 bg-white hover:border-rose hover:text-rose"

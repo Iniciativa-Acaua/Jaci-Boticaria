@@ -44,12 +44,12 @@ export default function HeroCarousel({ slides }: { slides: Slide[] }) {
           <img
             src={slide.imageUrl}
             alt=""
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover object-[30%_50%] md:object-center"
             onError={(e) => {
               e.currentTarget.style.display = "none";
             }}
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-cream/95 via-cream/60 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-cream/95 via-cream/80 to-cream/25 md:via-cream/60 md:to-transparent" />
 
           <div className="relative flex h-full max-w-xl flex-col justify-center gap-4 px-8 md:px-16">
             <h2 className="font-serif text-4xl leading-tight md:text-6xl">

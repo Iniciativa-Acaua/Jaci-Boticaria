@@ -1,24 +1,29 @@
 "use client";
 
-import { Gift, LogOut, Settings, Ticket, User } from "lucide-react";
+import { Gift, LogOut, MapPin, Package, Settings, Ticket, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/lib/auth/actions";
 
 const items = [
   { href: "/conta", label: "Minha conta", Icon: User },
+  { href: "/conta/pedidos", label: "Meus pedidos", Icon: Package },
+  { href: "/conta/enderecos", label: "Endereços", Icon: MapPin },
   { href: "/conta/cupons", label: "Meus cupons", Icon: Ticket },
   { href: "/conta/configuracoes", label: "Configurações", Icon: Settings },
 ];
+
+const itemClass =
+  "flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-center text-[11px] leading-tight font-medium whitespace-nowrap transition sm:text-xs lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 lg:text-sm lg:font-normal";
 
 export default function AccountNav() {
   const pathname = usePathname();
 
   return (
-    <aside className="space-y-4 lg:sticky lg:top-4 lg:self-start">
+    <aside className="min-w-0 space-y-4 lg:sticky lg:top-4 lg:self-start">
       <nav
         aria-label="Minha conta"
-        className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm ring-1 ring-ink/10 lg:flex-col"
+        className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-ink/10 lg:flex lg:flex-col"
       >
         {items.map(({ href, label, Icon }) => {
           const active = href === "/conta" ? pathname === href : pathname.startsWith(href);
@@ -27,13 +32,13 @@ export default function AccountNav() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-sm transition ${
+              className={`${itemClass} ${
                 active
                   ? "bg-ink text-white shadow"
                   : "text-ink/75 hover:bg-blush hover:text-ink"
               }`}
             >
-              <Icon size={18} strokeWidth={1.6} />
+              <Icon size={19} strokeWidth={1.6} className="shrink-0" />
               {label}
             </Link>
           );
@@ -42,9 +47,9 @@ export default function AccountNav() {
         <form action={logoutAction} className="lg:mt-2 lg:border-t lg:border-ink/10 lg:pt-2">
           <button
             type="submit"
-            className="flex w-full items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-sm text-ink/75 transition hover:bg-blush hover:text-ink"
+            className={`${itemClass} w-full text-ink/75 hover:bg-blush hover:text-ink`}
           >
-            <LogOut size={18} strokeWidth={1.6} />
+            <LogOut size={19} strokeWidth={1.6} className="shrink-0" />
             Sair
           </button>
         </form>

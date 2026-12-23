@@ -24,12 +24,12 @@ export default function ClaimCouponForm() {
           autoComplete="off"
           placeholder="Digite o código"
           aria-label="Código do cupom"
-          className="min-w-52 flex-1 rounded-full border border-ink/10 bg-white px-5 py-3 font-mono text-sm uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-ink/40 focus:border-rose focus:ring-4 focus:ring-rose/15"
+          className="min-w-0 flex-1 basis-48 rounded-full border border-ink/10 bg-white px-5 py-3 font-mono text-sm uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-ink/40 focus:border-rose focus:ring-4 focus:ring-rose/15"
         />
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60"
+          className="flex flex-1 items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60 sm:flex-none"
         >
           {pending ? (
             <Loader2 size={16} className="animate-spin" />

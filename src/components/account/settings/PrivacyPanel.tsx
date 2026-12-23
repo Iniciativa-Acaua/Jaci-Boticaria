@@ -23,7 +23,7 @@ export default function PrivacyPanel() {
         <a
           href="/conta/exportar"
           download
-          className="flex items-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 text-sm transition hover:border-rose hover:text-rose"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-ink/20 px-5 py-2.5 text-sm transition hover:border-rose hover:text-rose sm:w-auto"
         >
           <Download size={16} /> Baixar
         </a>
@@ -73,7 +73,7 @@ export default function PrivacyPanel() {
         <button
           type="submit"
           disabled={!confirmed || pending}
-          className="flex items-center gap-2 rounded-full bg-red-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-red-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
         >
           {pending && <Loader2 size={16} className="animate-spin" />}
           Excluir minha conta

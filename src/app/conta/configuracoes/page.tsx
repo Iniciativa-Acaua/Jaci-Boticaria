@@ -34,33 +34,37 @@ async function Content({ searchParams }: Props) {
     <div className="space-y-6">
       <header>
         <p className="text-xs font-medium uppercase tracking-widest text-rose">Preferências</p>
-        <h1 className="mt-1 font-serif text-4xl">Configurações da conta</h1>
+        <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Configurações da conta</h1>
         <p className="mt-1 text-sm text-ink/60">Personalize sua experiência na loja.</p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
         <nav
           aria-label="Seções das configurações"
-          className="flex gap-1 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm ring-1 ring-ink/10 lg:flex-col lg:self-start"
+          className="grid min-w-0 grid-cols-2 gap-1 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-ink/10 lg:flex lg:flex-col lg:self-start"
         >
           {TABS.map(({ key: k, label, Icon }) => (
             <Link
               key={k}
               href={k === "dados" ? "/conta/configuracoes" : `/conta/configuracoes?aba=${k}`}
               aria-current={tab.key === k ? "page" : undefined}
-              className={`flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-sm transition ${
+              className={`flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm transition sm:justify-start sm:gap-3 sm:px-4 lg:py-3 ${
                 tab.key === k
                   ? "bg-blush font-medium text-ink"
                   : "text-ink/70 hover:bg-blush/60 hover:text-ink"
               }`}
             >
-              <Icon size={18} strokeWidth={1.6} className={tab.key === k ? "text-rose" : ""} />
+              <Icon
+                size={18}
+                strokeWidth={1.6}
+                className={`hidden shrink-0 sm:block ${tab.key === k ? "text-rose" : ""}`}
+              />
               {label}
             </Link>
           ))}
         </nav>
 
-        <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/10 sm:p-8">
+        <section className="min-w-0 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-8">
           <h2 className="font-serif text-2xl">{tab.label}</h2>
           <p className="mb-6 text-sm text-ink/60">{tab.subtitle}</p>
 

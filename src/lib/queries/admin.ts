@@ -17,16 +17,22 @@ import { db } from "@/db";
 import {
   categories,
   clothingDetails,
+  contactMessages,
+  coupons,
+  newsletterSubscribers,
+  orders,
   perfumeDetails,
   productImages,
   products,
   productVariants,
+  users,
 } from "@/db/schema";
 import type {
   PerfumeInitial,
   ClothingInitial,
 } from "@/components/admin/form-utils";
 import { requireAdmin } from "@/lib/auth/guard";
+import { ORDER_STATUSES, type OrderStatus } from "@/lib/domain/checkout";
 import type { ProductType } from "@/lib/domain/product-options";
 
 export const ADMIN_PAGE_SIZE = 15;
@@ -233,4 +239,111 @@ export async function getAdminCategories(type: ProductType) {
     .from(categories)
     .where(eq(categories.type, type))
     .orderBy(categories.name);
+}
+
+// ───────────── Dashboard ─────────────
+
+export type AdminDashboard = {
+  orders: Record<OrderStatus, number> & { total: number };
+  revenueCents: number;
+  products: { total: number; active: number };
+  coupons: { active: number };
+  users: { total: number };
+  messages: { total: number; unread: number };
+  newsletter: { total: number };
+  recentOrders: {
+    id: string;
+    number: number;
+    status: OrderStatus;
+    total: number;
+    createdAt: string;
+    customerName: string;
+  }[];
+};
+
+export async function getAdminDashboard(): Promise<AdminDashboard> {
+  await requireAdmin();
+
+  const [
+    orderStats,
+    [revenue],
+    [productStats],
+    [couponStats],
+    [userStats],
+    [messageStats],
+    [newsletterStats],
+    recent,
+  ] = await Promise.all([
+    db
+      .select({ status: orders.status, value: count() })
+      .from(orders)
+      .groupBy(orders.status),
+    db
+      .select({
+        value: sql<number>`coalesce(sum(${orders.total}), 0)`.mapWith(Number),
+      })
+      .from(orders)
+      .where(inArray(orders.status, ["paid", "shipped", "delivered"])),
+    db
+      .select({
+        total: count(),
+        active: sql<number>`count(*) FILTER (WHERE ${products.isActive} = true)`.mapWith(Number),
+      })
+      .from(products),
+    db
+      .select({
+        active:
+          sql<number>`count(*) FILTER (WHERE ${coupons.isActive} = true AND (${coupons.expiresAt} IS NULL OR ${coupons.expiresAt} > now()) AND (${coupons.maxUses} IS NULL OR ${coupons.usesCount} < ${coupons.maxUses}))`.mapWith(
+            Number,
+          ),
+      })
+      .from(coupons),
+    db.select({ total: count() }).from(users),
+    db
+      .select({
+        total: count(),
+        unread:
+          sql<number>`count(*) FILTER (WHERE ${contactMessages.isRead} = false)`.mapWith(Number),
+      })
+      .from(contactMessages),
+    db.select({ total: count() }).from(newsletterSubscribers),
+    db
+      .select({
+        id: orders.id,
+        number: orders.number,
+        status: orders.status,
+        total: orders.total,
+        createdAt: orders.createdAt,
+        customerName: users.name,
+      })
+      .from(orders)
+      .innerJoin(users, eq(users.id, orders.userId))
+      .orderBy(desc(orders.createdAt), desc(orders.number))
+      .limit(5),
+  ]);
+
+  const counts = Object.fromEntries(
+    ORDER_STATUSES.map((s) => [s, 0]),
+  ) as Record<OrderStatus, number>;
+  for (const s of orderStats) counts[s.status] = Number(s.value);
+
+  return {
+    orders: {
+      ...counts,
+      total: ORDER_STATUSES.reduce((acc, s) => acc + counts[s], 0),
+    },
+    revenueCents: revenue?.value ?? 0,
+    products: { total: productStats?.total ?? 0, active: productStats?.active ?? 0 },
+    coupons: { active: couponStats?.active ?? 0 },
+    users: { total: userStats?.total ?? 0 },
+    messages: {
+      total: messageStats?.total ?? 0,
+      unread: messageStats?.unread ?? 0,
+    },
+    newsletter: { total: newsletterStats?.total ?? 0 },
+    recentOrders: recent.map((o) => ({
+      ...o,
+      createdAt: o.createdAt.toISOString(),
+    })),
+  };
 }

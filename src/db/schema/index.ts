@@ -19,3 +19,4 @@ export * from "./banners";
 export * from "./sessions";
 export * from "./user-coupons";
 export * from "./contact-messages";
+export * from "./newsletter";

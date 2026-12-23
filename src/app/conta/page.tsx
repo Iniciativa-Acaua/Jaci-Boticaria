@@ -3,6 +3,8 @@ import {
   CalendarDays,
   ChevronRight,
   KeyRound,
+  MapPin,
+  Package,
   ShieldCheck,
   Ticket,
   CheckCircle2,
@@ -21,22 +23,32 @@ function SummaryCard({
   Icon,
   label,
   value,
+  autoSize = false,
 }: {
   href: string;
   Icon: typeof Ticket;
   label: string;
   value: string | number;
+  autoSize?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className="group rounded-2xl bg-cream/60 p-5 text-center ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md"
+      className="group @container rounded-2xl bg-cream/60 p-4 text-center ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:bg-white hover:shadow-md sm:p-5"
     >
       <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-blush transition group-hover:bg-rose group-hover:text-white">
         <Icon size={20} strokeWidth={1.5} />
       </span>
-      <p className="mt-3 text-xs text-ink/60">{label}</p>
-      <p className="mt-1 font-serif text-3xl">{value}</p>
+      <p className="mt-2 text-xs text-ink/60 sm:mt-3">{label}</p>
+      <p
+        className={
+          autoSize
+            ? "mt-1 whitespace-nowrap font-serif text-[clamp(1rem,12cqw,2rem)] leading-tight tabular-nums"
+            : "mt-1 font-serif text-2xl leading-tight sm:text-3xl"
+        }
+      >
+        {value}
+      </p>
     </Link>
   );
 }
@@ -76,20 +88,20 @@ async function Content() {
     <div className="space-y-6">
       <header>
         <p className="text-xs font-medium uppercase tracking-widest text-rose">Área do cliente</p>
-        <h1 className="mt-1 font-serif text-4xl">Minha conta</h1>
+        <h1 className="mt-1 font-serif text-3xl sm:text-4xl">Minha conta</h1>
         <p className="mt-1 text-sm text-ink/60">
           Gerencie suas informações e acompanhe suas atividades.
         </p>
       </header>
 
-      <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
-        <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/10">
+      <div className="grid gap-6 lg:grid-cols-[280px_1fr] xl:grid-cols-[320px_1fr]">
+        <section className="self-start rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
           <h2 className="font-serif text-xl">Meu perfil</h2>
 
           <div className="mt-5 flex flex-col items-center text-center">
             <Avatar name={profile.name} src={profile.avatarUrl} size={96} />
-            <p className="mt-3 font-serif text-2xl">{profile.name}</p>
-            <p className="text-sm text-ink/60">{profile.email}</p>
+            <p className="mt-3 max-w-full break-words font-serif text-2xl">{profile.name}</p>
+            <p className="max-w-full break-words text-sm text-ink/60">{profile.email}</p>
           </div>
 
           <dl className="mt-6 space-y-4 border-t border-ink/10 pt-5 text-sm">
@@ -120,9 +132,15 @@ async function Content() {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/10">
+          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
             <h2 className="font-serif text-xl">Resumo da conta</h2>
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-4">
+              <SummaryCard
+                href="/conta/pedidos"
+                Icon={Package}
+                label="Pedidos realizados"
+                value={summary.orders}
+              />
               <SummaryCard
                 href="/conta/cupons"
                 Icon={Ticket}
@@ -140,13 +158,20 @@ async function Content() {
                 Icon={Wallet}
                 label="Total de descontos"
                 value={formatPrice(summary.totalDiscount)}
+                autoSize
               />
             </div>
           </section>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/10">
+          <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
             <h2 className="font-serif text-xl">Ações rápidas</h2>
             <div className="mt-3 divide-y divide-ink/10">
+              <QuickAction href="/conta/pedidos" Icon={Package}>
+                Ver meus pedidos
+              </QuickAction>
+              <QuickAction href="/conta/enderecos" Icon={MapPin}>
+                Gerenciar endereços
+              </QuickAction>
               <QuickAction href="/conta/cupons" Icon={Ticket}>
                 Ver meus cupons
               </QuickAction>

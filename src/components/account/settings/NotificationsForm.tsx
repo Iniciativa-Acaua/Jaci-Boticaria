@@ -69,11 +69,11 @@ export default function NotificationsForm({
         </p>
       )}
 
-      <div className="flex justify-end pt-2">
+      <div className="flex pt-2 sm:justify-end">
         <button
           type="submit"
           disabled={pending}
-          className="flex items-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-7 py-3 text-sm font-medium text-white transition hover:bg-rose disabled:opacity-60 sm:w-auto"
         >
           {pending && <Loader2 size={16} className="animate-spin" />}
           Salvar preferências

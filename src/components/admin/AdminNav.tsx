@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ExternalLink,
+  LayoutDashboard,
   LogOut,
   Mail,
   Package,
-  Plus,
+  ReceiptText,
   Ticket,
   Users,
 } from "lucide-react";
@@ -14,13 +14,70 @@ import { usePathname } from "next/navigation";
 import TabBar, { type Tab } from "@/components/ui/TabBar";
 import { logoutAction } from "@/lib/auth/actions";
 
-// Navegação do painel admin: links no cabeçalho (desktop) e barra flutuante (celular).
-// Usado no layout de /admin.
+const items = [
+  {
+    key: "dashboard",
+    label: "Dashboard",
+    href: "/admin",
+    active: (p: string) => p === "/admin",
+  },
+  {
+    key: "pedidos",
+    label: "Pedidos",
+    href: "/admin/pedidos",
+    active: (p: string) =>
+      p.startsWith("/admin/pedidos") && !p.startsWith("/admin/pedidos/pagos"),
+  },
+  {
+    key: "separar",
+    label: "A separar",
+    href: "/admin/pedidos/pagos",
+    active: (p: string) => p.startsWith("/admin/pedidos/pagos"),
+  },
+  {
+    key: "produtos",
+    label: "Produtos",
+    href: "/admin/produtos",
+    active: (p: string) => p.startsWith("/admin/produtos"),
+  },
+  {
+    key: "cupons",
+    label: "Cupons",
+    href: "/admin/cupons",
+    active: (p: string) => p.startsWith("/admin/cupons"),
+  },
+  {
+    key: "usuarios",
+    label: "Usuários",
+    href: "/admin/usuarios",
+    active: (p: string) => p.startsWith("/admin/usuarios"),
+  },
+  {
+    key: "mensagens",
+    label: "Mensagens",
+    href: "/admin/mensagens",
+    active: (p: string) => p.startsWith("/admin/mensagens"),
+  },
+  {
+    key: "newsletter",
+    label: "Newsletter",
+    href: "/admin/newsletter",
+    active: (p: string) => p.startsWith("/admin/newsletter"),
+    wideOnly: true,
+  },
+];
 
-/**
- * Props: `userName` é o nome do admin logado; `unread` é a quantidade de
- * mensagens não lidas (mostra contador no desktop e ponto na barra do celular).
- */
+const tabIcons: Record<string, typeof Package> = {
+  dashboard: LayoutDashboard,
+  pedidos: ReceiptText,
+  produtos: Package,
+  cupons: Ticket,
+  usuarios: Users,
+  mensagens: Mail,
+};
+
+// Navegação do painel admin: links no cabeçalho (desktop) e barra flutuante (celular).
+// No celular a barra mostra as seções principais; Newsletter fica acessível pelo Dashboard.
 export default function AdminNav({
   userName,
   unread,
@@ -29,75 +86,48 @@ export default function AdminNav({
   unread: number;
 }) {
   const pathname = usePathname();
+  const initial = userName.trim().charAt(0).toUpperCase() || "A";
 
-  // Itens do menu; "active" é calculado pela rota atual
-  const items = [
-    {
-      // "Produtos" não fica ativo em /novo, que tem item próprio
-      key: "produtos",
-      label: "Produtos",
-      href: "/admin/produtos",
-      Icon: Package,
-      active: pathname.startsWith("/admin/produtos") && pathname !== "/admin/produtos/novo",
-    },
-    {
-      key: "cupons",
-      label: "Cupons",
-      href: "/admin/cupons",
-      Icon: Ticket,
-      active: pathname.startsWith("/admin/cupons"),
-    },
-    {
-      key: "novo",
-      label: "Novo produto",
-      href: "/admin/produtos/novo",
-      Icon: Plus,
-      active: pathname === "/admin/produtos/novo",
-    },
-    {
-      key: "usuarios",
-      label: "Usuários",
-      href: "/admin/usuarios",
-      Icon: Users,
-      active: pathname.startsWith("/admin/usuarios"),
-    },
-    {
-      key: "mensagens",
-      label: "Mensagens",
-      href: "/admin/mensagens",
-      Icon: Mail,
-      active: pathname.startsWith("/admin/mensagens"),
-    },
-  ];
-
-  // Mesmos itens no formato da TabBar do celular; "dot" sinaliza mensagens não lidas
-  const tabs: Tab[] = items.map(({ key, label, href, Icon, active }) => ({
-    key,
-    label,
-    href,
-    active,
-    dot: key === "mensagens" && unread > 0,
-    icon: () => <Icon size={26} strokeWidth={1.8} />,
+  const desktopItems = items.map((item) => ({
+    ...item,
+    active: item.active(pathname),
   }));
+
+  const tabs: Tab[] = desktopItems
+    .filter((item) => tabIcons[item.key])
+    .map(({ key, label, href, active }) => {
+      const Icon = tabIcons[key];
+      return {
+        key,
+        label,
+        href,
+        active,
+        dot: key === "mensagens" && unread > 0,
+        icon: () => <Icon size={22} strokeWidth={1.7} />,
+      };
+    });
 
   return (
     <>
       {/* Computador: links no cabeçalho */}
-      <nav className="ml-4 hidden items-center gap-1 text-sm lg:flex">
-        {items.map(({ key, label, href, active }) => (
+      <nav
+        aria-label="Painel administrativo"
+        className="ml-4 hidden items-center gap-1 text-sm lg:flex"
+      >
+        {desktopItems.map(({ key, label, href, active, wideOnly }) => (
           <Link
             key={key}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-2 rounded-full px-3 py-1.5 transition ${
+            className={`${wideOnly ? "hidden xl:flex" : "flex"} items-center gap-1.5 rounded-full px-3 py-1.5 whitespace-nowrap transition ${
               active
-                ? "bg-white/15 text-white"
-                : "text-white/75 hover:bg-white/10 hover:text-white"
+                ? "bg-white font-medium text-ink shadow-sm"
+                : "text-white/70 hover:bg-white/10 hover:text-white"
             }`}
           >
             {label}
             {key === "mensagens" && unread > 0 && (
-              <span className="flex min-w-5 items-center justify-center rounded-full bg-rose px-1.5 text-[11px] font-semibold text-white">
+              <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-rose px-1 text-[10px] leading-none font-semibold text-white">
                 {unread}
               </span>
             )}
@@ -106,24 +136,21 @@ export default function AdminNav({
       </nav>
 
       <div className="ml-auto flex items-center gap-1 text-sm">
-        <Link
-          href="/"
-          target="_blank"
-          aria-label="Ver loja"
-          className="flex items-center gap-1.5 rounded-full px-3 py-2 text-white/70 transition hover:text-white"
-        >
-          <ExternalLink size={16} />
-          <span className="hidden lg:inline">Ver loja</span>
-        </Link>
-
-        <span className="hidden px-2 text-white/50 xl:inline">{userName}</span>
+        <span className="flex items-center gap-2 pr-1 xl:pr-2">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 font-serif text-sm text-white ring-1 ring-white/15">
+            {initial}
+          </span>
+          <span className="hidden max-w-28 truncate text-white/70 xl:inline">
+            {userName}
+          </span>
+        </span>
 
         {/* Logout via server action */}
         <form action={logoutAction}>
           <button
             type="submit"
             aria-label="Sair"
-            className="flex items-center gap-1.5 rounded-full px-3 py-2 text-white/70 transition hover:text-white"
+            className="flex items-center gap-1.5 rounded-full px-3 py-2 text-white/70 transition hover:bg-white/10 hover:text-white"
           >
             <LogOut size={16} />
             <span className="hidden lg:inline">Sair</span>
