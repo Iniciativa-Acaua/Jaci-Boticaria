@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { newsletterSubscribers } from "@/db/schema";
+import { TOO_MANY, clientIp, rateLimit } from "@/lib/security/rate-limit";
 
 export type NewsletterResult =
   | { ok: true; message: string }
@@ -27,6 +28,10 @@ export async function subscribeNewsletterAction(
       ok: false,
       error: parsed.error.issues[0]?.message ?? "Informe um e-mail válido",
     };
+  }
+
+  if (!(await rateLimit(`newsletter:${await clientIp()}`, 5, 60 * 60))) {
+    return { ok: false, error: TOO_MANY };
   }
 
   try {

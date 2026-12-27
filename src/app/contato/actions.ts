@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { contactMessages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
 import { contactSchema } from "@/lib/validators/contact";
+import { TOO_MANY, clientIp, rateLimit } from "@/lib/security/rate-limit";
 
 // Server action do formulário de contato (/contato): valida, limita abuso e grava a mensagem.
 
@@ -70,6 +71,11 @@ export async function submitContactAction(
       error: "Você enviou várias mensagens em pouco tempo. Aguarde alguns minutos.",
       fields,
     };
+  }
+
+  // Limite também por IP (trocar o e-mail não contorna)
+  if (!(await rateLimit(`contato:${await clientIp()}`, 5, 15 * 60))) {
+    return { error: TOO_MANY, fields };
   }
 
   // Usuário é opcional: visitantes sem login gravam com userId nulo.

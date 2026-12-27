@@ -19,6 +19,8 @@ export type SnapshotApplyResult = {
   becamePaid: boolean;
   // true quando este aviso do MP cancelou o pedido (recusado, expirado, estorno)
   canceled: boolean;
+  // true só no primeiro aviso de pagamento em pedido cancelado
+  refundNeeded?: boolean;
   message: string;
 };
 
@@ -133,6 +135,7 @@ export async function applyMercadoPagoSnapshot(
           meta.boleto = snapshot.boleto;
         }
       } else if (order.status === "canceled") {
+        meta.refundNeeded = true;
         console.warn(
           "[mercadopago] pagamento aprovado após cancelamento:",
           orderId,
@@ -195,7 +198,9 @@ export async function applyMercadoPagoSnapshot(
       ? "Pagamento aprovado! O pedido foi marcado como pago."
       : canceled
         ? "O pagamento não foi concluído e o pedido foi cancelado (estoque e cupom devolvidos)."
-        : alreadyPaid
+        : meta.refundNeeded
+          ? "Pagamento recebido em pedido cancelado: faça o estorno no painel do Mercado Pago."
+          : alreadyPaid
           ? "Este pedido já está com o pagamento confirmado."
           : order.status === "canceled"
             ? "O pedido já está cancelado."
@@ -207,6 +212,7 @@ export async function applyMercadoPagoSnapshot(
       orderStatus: status,
       becamePaid,
       canceled,
+      refundNeeded: Boolean(meta.refundNeeded) && !prev.refundNeeded,
       message,
     };
   });

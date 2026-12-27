@@ -136,4 +136,6 @@ export type PaymentMeta = {
   card?: { brand: string; last4: string; installments: number };
   paidAt?: string;
   canceledAt?: string;
+  // Dinheiro recebido de um pedido já cancelado: estornar no Mercado Pago
+  refundNeeded?: boolean;
 };

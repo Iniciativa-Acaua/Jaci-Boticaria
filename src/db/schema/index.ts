@@ -21,3 +21,4 @@ export * from "./user-coupons";
 export * from "./contact-messages";
 export * from "./newsletter";
 export * from "./notifications";
+export * from "./rate-limits";

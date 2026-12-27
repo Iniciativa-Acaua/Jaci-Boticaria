@@ -15,6 +15,12 @@ async function Content({ params }: Props) {
   if (!order) notFound();
 
   return (
+    <>
+    {order.paymentMeta?.refundNeeded && (
+      <p role="alert" className="mb-4 rounded-2xl bg-red-50 p-4 text-sm font-medium text-red-700">
+        Este pedido foi cancelado, mas o pagamento entrou. Faça o estorno no painel do Mercado Pago.
+      </p>
+    )}
     <AdminOrderDetail
       order={order}
       actions={
@@ -28,6 +34,7 @@ async function Content({ params }: Props) {
         />
       }
     />
+    </>
   );
 }
 

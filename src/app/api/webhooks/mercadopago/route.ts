@@ -3,6 +3,7 @@ import { NextResponse, after } from "next/server";
 import { applyMercadoPagoSnapshot } from "@/lib/checkout/order-payments";
 import { fetchMercadoPagoPayment } from "@/lib/checkout/payment/mercadopago";
 import { notifyOrderCanceled, notifyPaymentApproved } from "@/lib/notifications/orders";
+import { sendOwnerWhatsApp } from "@/lib/notifications/whatsapp";
 
 // Webhook do Mercado Pago: o MP só avisa "houve mudança na order/pagamento X".
 // Buscamos a cobrança na API do MP (fonte da verdade) e aplicamos ao pedido.
@@ -59,6 +60,13 @@ export async function POST(request: Request) {
         const orderId = result.orderId;
         if (result.becamePaid) after(() => notifyPaymentApproved(orderId));
         else if (result.canceled) after(() => notifyOrderCanceled(orderId));
+        if (result.refundNeeded) {
+          after(() =>
+            sendOwnerWhatsApp(
+              `⚠️ Pagamento recebido em um pedido CANCELADO. Faça o estorno no Mercado Pago (cobrança ${snapshot.id}).`,
+            ),
+          );
+        }
       }
     }
     return NextResponse.json({ ok: true });
