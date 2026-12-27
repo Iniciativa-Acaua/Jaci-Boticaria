@@ -11,40 +11,59 @@ export const inputClass =
 export function Field({
   label,
   hint,
+  required = false,
   className = "",
   children,
 }: {
   label: string;
   hint?: string;
+  required?: boolean;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium">
+        {label}
+        {required && (
+          <span aria-hidden="true" className="ml-0.5 text-rose">
+            *
+          </span>
+        )}
+      </span>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-ink/55">{hint}</span>}
     </label>
   );
 }
 
-// Cartão com título e descrição opcional que agrupa campos do formulário
+// Cartão com título e descrição opcional que agrupa campos do formulário;
+// `step` mostra o número do passo antes do título
 export function Section({
   title,
   description,
+  step,
   children,
 }: {
   title: string;
   description?: string;
+  step?: number;
   children: ReactNode;
 }) {
   return (
     <section className="rounded-2xl border border-ink/10 bg-white p-5 shadow-sm sm:p-7">
-      <div className="mb-5 border-b border-ink/10 pb-4">
-        <h2 className="font-serif text-xl">{title}</h2>
-        {description && (
-          <p className="mt-1 text-sm text-ink/60">{description}</p>
+      <div className="mb-5 flex items-start gap-3 border-b border-ink/10 pb-4">
+        {step !== undefined && (
+          <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-blush text-xs font-semibold text-rose">
+            {step}
+          </span>
         )}
+        <div className="min-w-0">
+          <h2 className="font-serif text-xl">{title}</h2>
+          {description && (
+            <p className="mt-1 text-sm text-ink/60">{description}</p>
+          )}
+        </div>
       </div>
       <div className="space-y-4">{children}</div>
     </section>

@@ -19,6 +19,7 @@ import {
   toInt,
   type CategoryOption,
   type PerfumeInitial,
+  type SavedProduct,
 } from "./form-utils";
 import { Field, inputClass, Section, SubmitBar } from "./ui";
 import VariantRows from "./VariantRows";
@@ -29,18 +30,21 @@ import VariantRows from "./VariantRows";
 
 /**
  * Props: `categories` já filtradas para perfume; `initial` e `productId` só
- * existem ao editar; `onDone` recebe o nome do produto após salvar com sucesso.
+ * existem ao editar; `onDone` recebe o produto salvo após sucesso; `onDraft`
+ * é chamado a cada edição para atualizar a prévia (só no cadastro).
  */
 export default function PerfumeForm({
   categories,
   initial,
   productId,
   onDone,
+  onDraft,
 }: {
   categories: CategoryOption[];
   initial?: PerfumeInitial; // presente ao editar
   productId?: string; // presente ao editar
-  onDone: (name: string) => void;
+  onDone: (saved: SavedProduct) => void;
+  onDraft?: () => void;
 }) {
   // Erro retornado pela server action, exibido na SubmitBar
   const [error, setError] = useState<string | null>(null);
@@ -88,20 +92,30 @@ export default function PerfumeForm({
       const result = productId
         ? await updateProduct(productId, payload)
         : await createProduct(payload);
-      if (result.ok) onDone(payload.name);
-      else setError(result.error);
+      if (result.ok) {
+        onDone({ id: result.id, slug: result.slug, name: payload.name });
+      } else {
+        setError(result.error);
+      }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <Section title="Informações gerais">
+    <form
+      onSubmit={handleSubmit}
+      data-kind="perfume"
+      onInput={onDraft}
+      onChange={onDraft}
+      onClick={onDraft}
+      className="space-y-6"
+    >
+      <Section step={2} title="Informações gerais">
         <BaseFields categories={categories} type="perfume" initial={initial} />
       </Section>
 
-      <Section title="Detalhes do perfume">
+      <Section step={3} title="Detalhes do perfume">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Gênero">
+          <Field label="Gênero" required>
             <select
               name="gender"
               required
@@ -119,7 +133,7 @@ export default function PerfumeForm({
             </select>
           </Field>
 
-          <Field label="Concentração">
+          <Field label="Concentração" required>
             <select
               name="concentration"
               required
@@ -137,7 +151,7 @@ export default function PerfumeForm({
             </select>
           </Field>
 
-          <Field label="Família olfativa" className="sm:col-span-2">
+          <Field label="Família olfativa" required className="sm:col-span-2">
             <select
               name="olfactoryFamily"
               required
@@ -155,7 +169,7 @@ export default function PerfumeForm({
             </select>
           </Field>
 
-          <Field label="Notas de topo" hint="Separe por vírgula">
+          <Field label="Notas de topo" required hint="Separe por vírgula">
             <input
               name="topNotes"
               required
@@ -164,7 +178,7 @@ export default function PerfumeForm({
               className={inputClass}
             />
           </Field>
-          <Field label="Notas de coração" hint="Separe por vírgula">
+          <Field label="Notas de coração" required hint="Separe por vírgula">
             <input
               name="heartNotes"
               required
@@ -173,7 +187,7 @@ export default function PerfumeForm({
               className={inputClass}
             />
           </Field>
-          <Field label="Notas de fundo" hint="Separe por vírgula">
+          <Field label="Notas de fundo" required hint="Separe por vírgula">
             <input
               name="baseNotes"
               required
@@ -186,7 +200,7 @@ export default function PerfumeForm({
       </Section>
 
       {/* Volumes vendáveis, cada um com SKU, preço e estoque */}
-      <VariantRows kind="perfume" initial={initial?.variants} />
+      <VariantRows kind="perfume" initial={initial?.variants} step={4} />
 
       <SubmitBar
         pending={pending}

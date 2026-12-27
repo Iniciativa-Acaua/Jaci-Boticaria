@@ -48,6 +48,51 @@ export function baseFromForm(fd: FormData) {
 export const reais = (cents: number | null) =>
   cents === null ? "" : (cents / 100).toFixed(2);
 
+// Produto recém-salvo (nome, endereço na loja e id); usado no aviso de sucesso do cadastro
+export type SavedProduct = { id: string; slug: string; name: string };
+
+// Parte de texto do SKU: maiúsculas, sem acentos, separada por hífen
+const skuPart = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+// Sugere um SKU legível a partir da marca, do nome e da variação
+// (ex.: "ESSENCIA-EAU-PARFUM-NOIR-100ML"); acrescenta -2, -3... se já existir no formulário
+export function suggestSku({
+  brand,
+  name,
+  extra,
+  taken,
+}: {
+  brand: string;
+  name: string;
+  extra: string[];
+  taken: string[];
+}) {
+  const brandPart = skuPart(brand).split("-").filter(Boolean)[0] ?? "";
+  const namePart = skuPart(name)
+    .split("-")
+    .filter((w) => w.length > 2)
+    .slice(0, 3);
+  const base =
+    [brandPart, ...namePart, ...extra.map(skuPart).filter(Boolean)]
+      .filter(Boolean)
+      .join("-")
+      .slice(0, 48)
+      .replace(/-+$/, "") || "PRODUTO";
+
+  const used = new Set(
+    taken.map((s) => s.trim().toUpperCase()).filter(Boolean),
+  );
+  let sku = base;
+  for (let n = 2; used.has(sku); n++) sku = `${base}-${n}`;
+  return sku;
+}
+
 // ───────────── Dados iniciais para edição ─────────────
 
 // Variação já salva (preços em centavos; volumeMl é de perfume, size/color são de roupa)

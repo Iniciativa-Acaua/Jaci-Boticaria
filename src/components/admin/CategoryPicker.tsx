@@ -62,7 +62,12 @@ export default function CategoryPicker({
   return (
     <div>
       <label className="block">
-        <span className="mb-1.5 block text-sm font-medium">Categoria</span>
+        <span className="mb-1.5 block text-sm font-medium">
+          Categoria
+          <span aria-hidden="true" className="ml-0.5 text-rose">
+            *
+          </span>
+        </span>
         <select
           name="categoryId"
           required

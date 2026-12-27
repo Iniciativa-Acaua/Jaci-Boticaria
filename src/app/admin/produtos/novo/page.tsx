@@ -1,3 +1,5 @@
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { db } from "@/db";
@@ -26,14 +28,22 @@ function FormSkeleton() {
 
 export default function NewProductPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10 xl:max-w-6xl">
+      <Link
+        href="/admin/produtos"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm text-ink/60 transition hover:text-rose"
+      >
+        <ArrowLeft size={16} /> Voltar para os produtos
+      </Link>
+
       <p className="text-xs font-medium uppercase tracking-widest text-rose">
         Catálogo
       </p>
       <h1 className="mt-1 font-serif text-4xl">Novo produto</h1>
       <p className="mt-2 text-sm text-ink/60">
-        Escolha o tipo e preencha os dados. Cada tipo pede informações
-        diferentes.
+        Siga os passos, preencha os dados e acompanhe a prévia de como o
+        produto fica na loja. Campos com{" "}
+        <span className="font-medium text-rose">*</span> são obrigatórios.
       </p>
 
       <Suspense fallback={<FormSkeleton />}>

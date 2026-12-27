@@ -23,20 +23,24 @@ export default function BaseFields({
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label="Nome do produto" className="sm:col-span-2">
+      <Field label="Nome do produto" required className="sm:col-span-2">
         <input
           name="name"
           required
+          minLength={3}
           defaultValue={initial?.name}
+          placeholder="Ex.: Eau de Parfum Noir 100ml"
           className={inputClass}
         />
       </Field>
 
-      <Field label="Marca">
+      <Field label="Marca" required>
         <input
           name="brand"
           required
+          minLength={2}
           defaultValue={initial?.brand}
+          placeholder="Ex.: Essência Paris"
           className={inputClass}
         />
       </Field>
@@ -47,22 +51,30 @@ export default function BaseFields({
         defaultValue={initial?.categoryId}
       />
 
-      <Field label="Descrição" className="sm:col-span-2">
+      <Field
+        label="Descrição"
+        required
+        className="sm:col-span-2"
+        hint="Aparece na página do produto. Mínimo de 10 caracteres."
+      >
         <textarea
           name="description"
           required
+          minLength={10}
           rows={4}
           defaultValue={initial?.description}
+          placeholder="Conte o que torna esse produto especial: notas, tecido, caimento, ocasião de uso…"
           className={inputClass}
         />
       </Field>
 
       <ImagesField defaultUrls={initial?.imageUrls} />
 
-      <Field label="Selo (opcional)" hint='Ex.: "Mais vendido"'>
+      <Field label="Selo (opcional)">
         <input
           name="badge"
           defaultValue={initial?.badge ?? ""}
+          placeholder='Ex.: "Mais vendido"'
           className={inputClass}
         />
       </Field>

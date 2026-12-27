@@ -12,6 +12,7 @@ import {
   toInt,
   type CategoryOption,
   type ClothingInitial,
+  type SavedProduct,
 } from "./form-utils";
 import { Field, inputClass, Section, SubmitBar } from "./ui";
 import VariantRows from "./VariantRows";
@@ -21,11 +22,13 @@ export default function ClothingForm({
   initial,
   productId,
   onDone,
+  onDraft,
 }: {
   categories: CategoryOption[];
   initial?: ClothingInitial; // presente ao editar
   productId?: string; // presente ao editar
-  onDone: (name: string) => void;
+  onDone: (saved: SavedProduct) => void;
+  onDraft?: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -65,20 +68,30 @@ export default function ClothingForm({
       const result = productId
         ? await updateProduct(productId, payload)
         : await createProduct(payload);
-      if (result.ok) onDone(payload.name);
-      else setError(result.error);
+      if (result.ok) {
+        onDone({ id: result.id, slug: result.slug, name: payload.name });
+      } else {
+        setError(result.error);
+      }
     });
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <Section title="Informações gerais">
+    <form
+      onSubmit={handleSubmit}
+      data-kind="roupa"
+      onInput={onDraft}
+      onChange={onDraft}
+      onClick={onDraft}
+      className="space-y-6"
+    >
+      <Section step={2} title="Informações gerais">
         <BaseFields categories={categories} type="roupa" initial={initial} />
       </Section>
 
-      <Section title="Detalhes da roupa">
+      <Section step={3} title="Detalhes da roupa">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Público">
+          <Field label="Público" required>
             <select
               name="gender"
               required
@@ -96,7 +109,7 @@ export default function ClothingForm({
             </select>
           </Field>
 
-          <Field label="Modelagem">
+          <Field label="Modelagem" required>
             <select
               name="fit"
               required
@@ -114,10 +127,15 @@ export default function ClothingForm({
             </select>
           </Field>
 
-          <Field label="Material / composição" className="sm:col-span-2">
+          <Field
+            label="Material / composição"
+            required
+            className="sm:col-span-2"
+          >
             <input
               name="material"
               required
+              minLength={2}
               defaultValue={initial?.material}
               placeholder="100% algodão"
               className={inputClass}
@@ -138,7 +156,7 @@ export default function ClothingForm({
         </div>
       </Section>
 
-      <VariantRows kind="roupa" initial={initial?.variants} />
+      <VariantRows kind="roupa" initial={initial?.variants} step={4} />
 
       <SubmitBar
         pending={pending}

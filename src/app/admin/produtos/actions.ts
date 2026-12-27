@@ -17,7 +17,7 @@ import { slugify } from "@/lib/utils/slug";
 import { productSchema } from "@/lib/validators/product";
 
 export type CreateProductResult =
-  | { ok: true; slug: string }
+  | { ok: true; slug: string; id: string }
   | { ok: false; error: string };
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
@@ -82,6 +82,7 @@ export async function createProduct(
 
   try {
     const slug = await uniqueSlug(slugify(`${data.brand} ${data.name}`));
+    let productId = "";
 
     await db.transaction(async (tx) => {
       const [product] = await tx
@@ -97,6 +98,7 @@ export async function createProduct(
           isFeatured: data.isFeatured,
         })
         .returning({ id: products.id });
+      productId = product.id;
 
       await tx.insert(productImages).values(
         data.imageUrls.map((url, position) => ({
@@ -152,7 +154,7 @@ export async function createProduct(
     });
 
     refreshStore(slug);
-    return { ok: true, slug };
+    return { ok: true, slug, id: productId };
   } catch (e) {
     if (pgCode(e) === "23505") {
       return { ok: false, error: "Já existe uma variação com esse SKU" };
@@ -298,7 +300,7 @@ export async function updateProduct(
     });
 
     refreshStore(current.slug);
-    return { ok: true, slug: current.slug };
+    return { ok: true, slug: current.slug, id: productId };
   } catch (e) {
     const code = pgCode(e);
     if (code === "23505") {

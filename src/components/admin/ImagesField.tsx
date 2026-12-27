@@ -131,7 +131,12 @@ export default function ImagesField({
 
   return (
     <div className="space-y-3 sm:col-span-2">
-      <span className="block text-sm font-medium">Imagens</span>
+      <span className="block text-sm font-medium">
+        Imagens
+        <span aria-hidden="true" className="ml-0.5 text-rose">
+          *
+        </span>
+      </span>
 
       {/* Esta lista é o que vai para o servidor (uma URL por linha); itens ainda em envio ou com erro ficam de fora */}
       <textarea
