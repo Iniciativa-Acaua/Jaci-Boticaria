@@ -22,10 +22,12 @@ function StoreOnly({ children }: { children: ReactNode }) {
 // Suspense, para não bloquear nem duplicar a página.
 export default function StoreShell({
   userMenu,
+  notificationBell,
   mobileNav,
   children,
 }: {
   userMenu: ReactNode;
+  notificationBell?: ReactNode;
   mobileNav: ReactNode;
   children: ReactNode;
 }) {
@@ -33,7 +35,7 @@ export default function StoreShell({
   const top = (
     <>
       <AnnouncementBar />
-      <Header userMenu={userMenu} />
+      <Header userMenu={userMenu} bell={notificationBell} />
 
       {/* No celular a navegação fica na barra flutuante */}
       <div className="hidden md:block">

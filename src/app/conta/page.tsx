@@ -1,5 +1,6 @@
 import {
   Bell,
+  BellRing,
   CalendarDays,
   ChevronRight,
   IdCard,
@@ -20,6 +21,7 @@ import { requireUser } from "@/lib/auth/guard";
 import { formatCpf } from "@/lib/domain/cpf";
 import { formatDate, formatPrice } from "@/lib/utils/format";
 import { getAccountProfile, getAccountSummary } from "@/lib/queries/account";
+import { getUnreadNotificationCount } from "@/lib/queries/notifications";
 
 function SummaryCard({
   href,
@@ -81,9 +83,10 @@ function QuickAction({
 
 async function Content() {
   const user = await requireUser("/conta");
-  const [profile, summary] = await Promise.all([
+  const [profile, summary, unread] = await Promise.all([
     getAccountProfile(user.id),
     getAccountSummary(user.id),
+    getUnreadNotificationCount(user.id),
   ]);
   if (!profile) redirect("/entrar");
 
@@ -187,6 +190,16 @@ async function Content() {
           <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6">
             <h2 className="font-serif text-xl">Ações rápidas</h2>
             <div className="mt-3 divide-y divide-ink/10">
+              <QuickAction href="/conta/notificacoes" Icon={Bell}>
+                <span className="flex flex-wrap items-center gap-2">
+                  Ver notificações
+                  {unread > 0 && (
+                    <span className="rounded-full bg-rose/10 px-2 py-0.5 text-[11px] font-medium text-rose">
+                      {unread} {unread === 1 ? "não lida" : "não lidas"}
+                    </span>
+                  )}
+                </span>
+              </QuickAction>
               <QuickAction href="/conta/pedidos" Icon={Package}>
                 Ver meus pedidos
               </QuickAction>
@@ -196,7 +209,7 @@ async function Content() {
               <QuickAction href="/conta/cupons" Icon={Ticket}>
                 Ver meus cupons
               </QuickAction>
-              <QuickAction href="/conta/configuracoes?aba=notificacoes" Icon={Bell}>
+              <QuickAction href="/conta/configuracoes?aba=notificacoes" Icon={BellRing}>
                 Configurar notificações
               </QuickAction>
               <QuickAction href="/conta/configuracoes?aba=seguranca" Icon={KeyRound}>

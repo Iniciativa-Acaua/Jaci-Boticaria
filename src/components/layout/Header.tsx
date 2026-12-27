@@ -3,7 +3,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import CartButton from "../cart/CartButton";
 
-export default function Header({ userMenu }: { userMenu: ReactNode }) {
+export default function Header({
+  userMenu,
+  bell,
+}: {
+  userMenu: ReactNode;
+  bell?: ReactNode;
+}) {
   return (
     <header className="bg-ink text-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 md:h-[72px] md:gap-6">
@@ -37,6 +43,7 @@ export default function Header({ userMenu }: { userMenu: ReactNode }) {
         {/* Ícones */}
         <div className="ml-auto flex items-center gap-5">
           <div className="hidden md:block">{userMenu}</div>
+          {bell}
           <Link href="/favoritos" aria-label="Favoritos">
             <Heart size={26} strokeWidth={1.5} />
           </Link>

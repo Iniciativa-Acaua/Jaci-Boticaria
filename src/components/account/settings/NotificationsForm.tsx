@@ -54,7 +54,7 @@ export default function NotificationsForm({
       <Toggle
         name="orders"
         title="Atualizações de pedidos"
-        description="Confirmação, envio e entrega das suas compras."
+        description="Receba por e-mail e WhatsApp avisos de pedido recebido, pagamento, envio, entrega e cancelamento. Os avisos no site continuam sempre na sua central de notificações."
         defaultChecked={orders}
       />
 

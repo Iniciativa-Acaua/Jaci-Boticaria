@@ -1,25 +1,29 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { orderItems, orders, users } from "@/db/schema";
+import { notifications, orderItems, orders, users } from "@/db/schema";
 import {
   PAYMENT_METHOD_LABELS,
   type OrderStatus,
   type PaymentMeta,
   type PaymentMethodId,
 } from "@/lib/domain/checkout";
+import type { NotificationType } from "@/lib/domain/notifications";
 import { getAppUrl } from "@/lib/utils/app-url";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/utils/format";
 import { sendEmail } from "./email";
-import { sendOwnerWhatsApp } from "./whatsapp";
+import { sendCustomerWhatsApp, sendOwnerWhatsApp } from "./whatsapp";
 
-// Eventos de pedido: e-mail para o cliente (Resend) + WhatsApp para a loja.
+// Eventos de pedido: aviso no site (sino), e-mail (Resend) e WhatsApp do
+// cliente (Cloud API da Meta) + WhatsApp da loja. A preferência "Atualizações
+// de pedidos" controla e-mail e WhatsApp; o aviso no site é sempre registrado.
 // Todas as funções engolem erros: notificação nunca desfaz um pedido.
 
 type NotifyItem = { name: string; quantity: number; unitPrice: number };
 
 type OrderForNotify = {
   id: string;
+  userId: string;
   number: number;
   status: OrderStatus;
   paymentMethod: PaymentMethodId;
@@ -33,6 +37,8 @@ type OrderForNotify = {
   shipState: string;
   customerName: string;
   customerEmail: string;
+  customerPhone: string | null;
+  notifyOrders: boolean;
   items: NotifyItem[];
 };
 
@@ -42,6 +48,8 @@ async function loadOrder(orderId: string): Promise<OrderForNotify | null> {
       order: orders,
       customerName: users.name,
       customerEmail: users.email,
+      customerPhone: users.phone,
+      notifyOrders: users.notifyOrders,
     })
     .from(orders)
     .innerJoin(users, eq(users.id, orders.userId))
@@ -62,6 +70,7 @@ async function loadOrder(orderId: string): Promise<OrderForNotify | null> {
   const o = row.order;
   return {
     id: o.id,
+    userId: o.userId,
     number: o.number,
     status: o.status,
     paymentMethod: o.paymentMethod,
@@ -75,9 +84,14 @@ async function loadOrder(orderId: string): Promise<OrderForNotify | null> {
     shipState: o.shipState,
     customerName: row.customerName,
     customerEmail: row.customerEmail,
+    customerPhone: row.customerPhone,
+    notifyOrders: row.notifyOrders,
     items,
   };
 }
+
+const firstNameOf = (o: OrderForNotify) =>
+  o.customerName.trim().split(/\s+/)[0] || o.customerName;
 
 // ───────────── HTML dos e-mails ─────────────
 
@@ -145,16 +159,6 @@ function paymentInstructionsHtml(order: OrderForNotify): string {
   const box = (inner: string) =>
     `<div style="margin-top:14px;font-size:14px;line-height:1.5;">${inner}</div>`;
 
-  if (order.status === "paid") {
-    return box("<p style=\"margin:0;\">Pagamento confirmado! Já estamos preparando seu pedido.</p>");
-  }
-  if (order.status === "shipped" || order.status === "delivered") {
-    return "";
-  }
-  if (order.status === "canceled") {
-    return box("<p style=\"margin:0;\">Este pedido foi cancelado.</p>");
-  }
-
   if (order.paymentMethod === "pix" && meta?.pix) {
     return box(`<p style="margin:0 0 8px;">Pague com Pix copiando o código abaixo (válido até ${formatDateTime(meta.pix.expiresAt)}) ou leia o QR Code na página do pedido.</p>
       <p style="margin:0;font-family:Consolas,monospace;font-size:12px;word-break:break-all;background:#fcf7f5;padding:10px;border-radius:8px;">${esc(meta.pix.code)}</p>`);
@@ -204,71 +208,177 @@ function ownerPaidText(o: OrderForNotify): string {
   ].join("\n");
 }
 
-// ───────────── Eventos ─────────────
+// ───────────── Textos de cada evento ─────────────
 
-// Pedido criado: e-mail de confirmação (com instruções de pagamento) + WhatsApp de novo pedido
-export async function notifyOrderCreated(orderId: string): Promise<void> {
+type NotifyEvent = "created" | "paid" | "shipped" | "delivered" | "canceled";
+
+type EventCopy = {
+  type: NotificationType;
+  // Central de notificações do site
+  title: string;
+  body: string;
+  // E-mail ao cliente
+  emailSubject: string;
+  emailTitle: string;
+  emailBody: string;
+  // Resumo de uma linha para o template de WhatsApp do cliente
+  whatsapp: string;
+  // Texto para o WhatsApp da dona (ausente = não avisa a dona)
+  owner?: string;
+};
+
+const p = (inner: string) =>
+  `<p style="margin:0 0 8px;font-size:14px;line-height:1.5;">${inner}</p>`;
+
+function buildCopy(event: NotifyEvent, o: OrderForNotify): EventCopy {
+  const n = o.number;
+  const total = formatPrice(o.total);
+  const name = firstNameOf(o);
+  const wasPaid = Boolean(o.paymentMeta?.paidAt);
+
+  if (event === "created") {
+    let summary: string;
+    let wa: string;
+    if (o.paymentMethod === "pix") {
+      summary = `Recebemos seu pedido de ${total}. Pague com Pix para confirmar.`;
+      wa = `Pedido recebido! Total ${total}. Pague com Pix pela página do pedido.`;
+    } else if (o.paymentMethod === "boleto" && o.paymentMeta?.boleto) {
+      const due = formatDate(o.paymentMeta.boleto.dueDate);
+      summary = `Recebemos seu pedido de ${total}. O boleto vence em ${due}.`;
+      wa = `Pedido recebido! Total ${total}. Pague o boleto até ${due}.`;
+    } else if (o.paymentMethod === "credit_card") {
+      summary = `Recebemos seu pedido de ${total}. O pagamento está em análise pela operadora do cartão.`;
+      wa = `Pedido recebido! Total ${total}. Pagamento em análise pela operadora.`;
+    } else {
+      summary = `Recebemos seu pedido de ${total}. Aguardando a confirmação do pagamento.`;
+      wa = `Pedido recebido! Total ${total}. Aguardando a confirmação do pagamento.`;
+    }
+    return {
+      type: "order_created",
+      title: `Pedido #${n} recebido`,
+      body: summary,
+      emailSubject: `Pedido #${n} recebido — Essência`,
+      emailTitle: `Recebemos seu pedido #${n}`,
+      emailBody: `${p(`Olá, ${esc(name)}! Seu pedido foi registrado com sucesso.`)}${paymentInstructionsHtml(o)}${itemsHtml(o)}`,
+      whatsapp: wa,
+      owner: ownerNewOrderText(o),
+    };
+  }
+
+  if (event === "paid") {
+    return {
+      type: "payment_approved",
+      title: "Pagamento aprovado",
+      body: `O pagamento do pedido #${n} (${total}) foi confirmado. Já estamos preparando tudo.`,
+      emailSubject: `Pagamento aprovado — Pedido #${n} — Essência`,
+      emailTitle: `Pagamento aprovado — pedido #${n}`,
+      emailBody: `${p(`Seu pagamento de ${total} foi confirmado! O pedido #${n} já está sendo preparado.`)}${itemsHtml(o)}`,
+      whatsapp: `Pagamento do pedido #${n} confirmado (${total}). Já estamos preparando tudo!`,
+      owner: ownerPaidText(o),
+    };
+  }
+
+  if (event === "shipped") {
+    const where = `${esc(o.shipRecipient)} (${esc(o.shipCity)}/${esc(o.shipState)})`;
+    return {
+      type: "order_shipped",
+      title: `Pedido #${n} enviado`,
+      body: `Seu pedido saiu para entrega em nome de ${o.shipRecipient} (${o.shipCity}/${o.shipState}).`,
+      emailSubject: `Pedido #${n} enviado — Essência`,
+      emailTitle: `Seu pedido #${n} foi enviado`,
+      emailBody: `${p(`Boas notícias! O pedido #${n} saiu para entrega em nome de ${where}.`)}${itemsHtml(o)}`,
+      whatsapp: `Seu pedido #${n} saiu para entrega.`,
+    };
+  }
+
+  if (event === "delivered") {
+    const where = `${esc(o.shipRecipient)} (${esc(o.shipCity)}/${esc(o.shipState)})`;
+    return {
+      type: "order_delivered",
+      title: `Pedido #${n} entregue`,
+      body: `O pedido foi entregue em nome de ${o.shipRecipient} (${o.shipCity}/${o.shipState}). Esperamos que você ame!`,
+      emailSubject: `Pedido #${n} entregue — Essência`,
+      emailTitle: `Seu pedido #${n} foi entregue`,
+      emailBody: `${p(`Seu pedido #${n} foi entregue em nome de ${where}. Esperamos que você ame!`)}${itemsHtml(o)}`,
+      whatsapp: `Seu pedido #${n} foi entregue. Obrigado por comprar na Essência!`,
+    };
+  }
+
+  // canceled
+  return {
+    type: "order_canceled",
+    title: `Pedido #${n} cancelado`,
+    body: wasPaid
+      ? "O pedido foi cancelado. Como o pagamento já havia sido confirmado, o estorno será feito pelo meio de pagamento utilizado."
+      : "O pedido foi cancelado. Nenhuma cobrança será feita.",
+    emailSubject: `Pedido #${n} cancelado — Essência`,
+    emailTitle: `Pedido #${n} cancelado`,
+    emailBody: wasPaid
+      ? `${p(`O pedido #${n} foi cancelado.`)}${p(`Como o pagamento de ${total} já havia sido confirmado, o estorno será feito pelo meio de pagamento utilizado.`)}${itemsHtml(o)}`
+      : `${p(`O pedido #${n} foi cancelado.`)}${p("Nenhuma cobrança será feita.")}${itemsHtml(o)}`,
+    whatsapp: wasPaid
+      ? `Seu pedido #${n} foi cancelado. O estorno do pagamento será processado.`
+      : `Seu pedido #${n} foi cancelado. Nenhuma cobrança será feita.`,
+  };
+}
+
+// ───────────── Entrega dos avisos ─────────────
+
+async function notify(orderId: string, event: NotifyEvent): Promise<void> {
   try {
     const order = await loadOrder(orderId);
     if (!order) return;
-    const firstName = order.customerName.split(" ")[0];
-    const html = emailLayout(
-      `Recebemos seu pedido #${order.number}`,
-      order,
-      `<p style="margin:0;font-size:14px;line-height:1.5;">Olá, ${esc(firstName)}! Seu pedido foi registrado com sucesso.</p>
-       ${paymentInstructionsHtml(order)}
-       ${itemsHtml(order)}`,
-    );
-    await sendEmail({
-      to: order.customerEmail,
-      subject: `Pedido #${order.number} recebido — Essência`,
-      html,
-    });
-    await sendOwnerWhatsApp(ownerNewOrderText(order));
+    const copy = buildCopy(event, order);
+
+    // 1) Aviso no site: sempre registrado (histórico do pedido na conta)
+    try {
+      await db.insert(notifications).values({
+        userId: order.userId,
+        orderId: order.id,
+        type: copy.type,
+        title: copy.title,
+        body: copy.body,
+        href: `/pedido/${order.id}`,
+      });
+    } catch (e) {
+      console.error("[notify] aviso no site:", e);
+    }
+
+    // 2) E-mail e WhatsApp do cliente: respeitam a preferência da conta
+    if (order.notifyOrders) {
+      await sendEmail({
+        to: order.customerEmail,
+        subject: copy.emailSubject,
+        html: emailLayout(copy.emailTitle, order, copy.emailBody),
+      });
+      await sendCustomerWhatsApp({
+        phone: order.customerPhone,
+        name: firstNameOf(order),
+        orderNumber: order.number,
+        message: copy.whatsapp,
+      });
+    }
+
+    // 3) WhatsApp da dona (novo pedido e pagamento aprovado)
+    if (copy.owner) await sendOwnerWhatsApp(copy.owner);
   } catch (e) {
-    console.error("[notify] notifyOrderCreated:", e);
+    console.error(`[notify] ${event}:`, e);
   }
 }
 
-// Pagamento aprovado (webhook, sync do admin ou cartão aprovado na hora)
-export async function notifyPaymentApproved(orderId: string): Promise<void> {
-  try {
-    const order = await loadOrder(orderId);
-    if (!order) return;
-    const html = emailLayout(
-      `Pagamento aprovado — pedido #${order.number}`,
-      order,
-      `<p style="margin:0;font-size:14px;line-height:1.5;">Seu pagamento de ${formatPrice(order.total)} foi confirmado! O pedido #${order.number} já está sendo preparado.</p>
-       ${itemsHtml(order)}`,
-    );
-    await sendEmail({
-      to: order.customerEmail,
-      subject: `Pagamento aprovado — Pedido #${order.number} — Essência`,
-      html,
-    });
-    await sendOwnerWhatsApp(ownerPaidText(order));
-  } catch (e) {
-    console.error("[notify] notifyPaymentApproved:", e);
-  }
-}
+// Pedido criado: aviso no site + e-mail com instruções de pagamento + WhatsApp
+export const notifyOrderCreated = (orderId: string) => notify(orderId, "created");
+
+// Pagamento aprovado (webhook, sync do admin, cartão aprovado na hora ou admin)
+export const notifyPaymentApproved = (orderId: string) => notify(orderId, "paid");
 
 // Pedido marcado como enviado no painel
-export async function notifyOrderShipped(orderId: string): Promise<void> {
-  try {
-    const order = await loadOrder(orderId);
-    if (!order) return;
-    const html = emailLayout(
-      `Seu pedido #${order.number} foi enviado`,
-      order,
-      `<p style="margin:0;font-size:14px;line-height:1.5;">Boas notícias! O pedido #${order.number} saiu para entrega em nome de ${esc(order.shipRecipient)} (${esc(order.shipCity)}/${esc(order.shipState)}).</p>
-       ${itemsHtml(order)}`,
-    );
-    await sendEmail({
-      to: order.customerEmail,
-      subject: `Pedido #${order.number} enviado — Essência`,
-      html,
-    });
-  } catch (e) {
-    console.error("[notify] notifyOrderShipped:", e);
-  }
-}
+export const notifyOrderShipped = (orderId: string) => notify(orderId, "shipped");
+
+// Pedido marcado como entregue no painel
+export const notifyOrderDelivered = (orderId: string) =>
+  notify(orderId, "delivered");
+
+// Pedido cancelado (no painel ou pelo Mercado Pago: recusado, expirado, estorno)
+export const notifyOrderCanceled = (orderId: string) =>
+  notify(orderId, "canceled");

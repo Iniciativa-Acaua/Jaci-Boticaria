@@ -27,8 +27,11 @@ Integração pela **Orders API** (`POST /v1/orders`), a API atual do Mercado Pag
 Use as credenciais de *teste* do painel do MP e os [cartões de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-api/additional-content/your-integrations/test/cards) (ex.: `5031 4332 1540 6351`, CVV `123`, validade futura, CPF `12345678909`). O Pix/boleto de teste é aprovado pelo painel "Seu negócio → Pagamentos" da conta de teste.
 
 ## Notificações
-- **E-mails (Resend)**: cliente recebe confirmação do pedido (com instruções de Pix/boleto quando aplicável), aviso de pagamento aprovado e aviso de envio; a dona recebe um e-mail a cada novo pedido/pagamento. Sem `RESEND_API_KEY`, nada é enviado (apenas log no console).
-- **WhatsApp da dona**: novo pedido e pagamento aprovado são enviados para `WHATSAPP_OWNER_PHONE`.
+Os eventos avisados são: **pedido recebido**, **pagamento aprovado**, **pedido enviado**, **pedido entregue** e **pedido cancelado** (inclui recusa, expiração e estorno do Mercado Pago).
+- **Avisos no site (sempre)**: cada evento gera uma notificação na central do cliente (`/conta/notificacoes`), com contador no sino do cabeçalho e no menu da conta.
+- **E-mails (Resend)**: o cliente recebe por e-mail conforme a preferência **Atualizações de pedidos** (Meus dados → Notificações). O e-mail de pedido recebido traz as instruções de Pix/boleto quando aplicável. Sem `RESEND_API_KEY` (ou com chave inválida), nada é enviado e o erro aparece no log do servidor.
+- **WhatsApp do cliente (Meta Cloud API)**: mesmos eventos, também respeitando a preferência **Atualizações de pedidos**. Usa o template aprovado `atualizacao_pedido` (ou `WHATSAPP_CLIENT_TEMPLATE_NAME`) com três variáveis: `{{1}}` nome, `{{2}}` número do pedido, `{{3}}` mensagem. Só funciona com `WHATSAPP_PROVIDER=meta` e as credenciais da Meta; cada conversa iniciada pela empresa tem custo na Meta.
+- **WhatsApp da dona**: novo pedido e pagamento aprovado são enviados para `WHATSAPP_OWNER_PHONE`. Não depende da preferência do cliente.
   - `WHATSAPP_PROVIDER=callmebot`: grátis e simples — a dona envia "I allow callmebot to send me messages" para `+34 644 51 95 23` e coloca a `apiKey` recebida em `CALLMEBOT_API_KEY`.
   - `WHATSAPP_PROVIDER=meta`: WhatsApp Cloud API oficial (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, template aprovado `novo_pedido` com variável `{{1}}`).
 
@@ -52,8 +55,11 @@ Use as credenciais de *teste* do painel do MP e os [cartões de teste](https://w
 | `MERCADOPAGO_ACCESS_TOKEN` | sim | cobranças no Mercado Pago |
 | `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY` | sim | tokenização do cartão no navegador |
 | `MERCADOPAGO_WEBHOOK_SECRET` | sim | valida o segredo na URL do webhook |
-| `RESEND_API_KEY` / `EMAIL_FROM` | recomendado | e-mails transacionais |
+| `RESEND_API_KEY` / `EMAIL_FROM` | recomendado | e-mails transacionais ao cliente |
 | `WHATSAPP_OWNER_PHONE` + provedor | recomendado | avisos de pedidos no WhatsApp da dona |
+| `CALLMEBOT_API_KEY` | se `callmebot` | chave do CallMeBot para o WhatsApp da dona |
+| `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_NUMBER_ID` | se `meta` | WhatsApp Cloud API (dona e cliente) |
+| `WHATSAPP_TEMPLATE_NAME` / `WHATSAPP_CLIENT_TEMPLATE_NAME` | não | templates da Meta (padrão `novo_pedido` / `atualizacao_pedido`) |
 | `PAYMENT_PROVIDER` | não | força `mercadopago` ou `simulated` |
 | `ALLOW_SIMULATED_PAYMENTS` | não | libera pagamento simulado em produção (evite) |
 

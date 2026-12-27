@@ -1,6 +1,14 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { addresses, coupons, orderItems, orders, userCoupons, users } from "@/db/schema";
+import {
+  addresses,
+  coupons,
+  notifications,
+  orderItems,
+  orders,
+  userCoupons,
+  users,
+} from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
 
 export async function GET() {
@@ -21,7 +29,7 @@ export async function GET() {
     .from(users)
     .where(eq(users.id, user.id));
 
-  const [enderecos, pedidos, cupons] = await Promise.all([
+  const [enderecos, pedidos, cupons, notificacoes] = await Promise.all([
     db.select().from(addresses).where(eq(addresses.userId, user.id)),
     db.select().from(orders).where(eq(orders.userId, user.id)),
     db
@@ -29,6 +37,16 @@ export async function GET() {
       .from(userCoupons)
       .innerJoin(coupons, eq(coupons.id, userCoupons.couponId))
       .where(eq(userCoupons.userId, user.id)),
+    db
+      .select({
+        tipo: notifications.type,
+        titulo: notifications.title,
+        texto: notifications.body,
+        lidaEm: notifications.readAt,
+        criadaEm: notifications.createdAt,
+      })
+      .from(notifications)
+      .where(eq(notifications.userId, user.id)),
   ]);
 
   const itens = pedidos.length
@@ -43,6 +61,7 @@ export async function GET() {
     enderecos: enderecos.map(({ id: _id, userId: _u, ...rest }) => rest),
     pedidos: pedidos.map((p, i) => ({ ...p, itens: itens[i] })),
     cupons,
+    notificacoes,
   };
 
   return new Response(JSON.stringify(data, null, 2), {

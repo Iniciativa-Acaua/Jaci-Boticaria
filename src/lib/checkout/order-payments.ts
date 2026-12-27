@@ -17,6 +17,8 @@ export type SnapshotApplyResult = {
   orderId: string | null;
   orderStatus: OrderStatus | null;
   becamePaid: boolean;
+  // true quando este aviso do MP cancelou o pedido (recusado, expirado, estorno)
+  canceled: boolean;
   message: string;
 };
 
@@ -44,6 +46,7 @@ export async function applyMercadoPagoSnapshot(
       orderId: null,
       orderStatus: null,
       becamePaid: false,
+      canceled: false,
       message: "Pagamento não está vinculado a um pedido desta loja.",
     };
   }
@@ -63,6 +66,7 @@ export async function applyMercadoPagoSnapshot(
         orderId,
         orderStatus: null,
         becamePaid: false,
+        canceled: false,
         message: "Pedido não encontrado.",
       };
     }
@@ -79,6 +83,7 @@ export async function applyMercadoPagoSnapshot(
         orderId,
         orderStatus: order.status,
         becamePaid: false,
+        canceled: false,
         message: "O valor do pagamento não confere com o total do pedido.",
       };
     }
@@ -91,6 +96,7 @@ export async function applyMercadoPagoSnapshot(
         orderId,
         orderStatus: order.status,
         becamePaid: false,
+        canceled: false,
         message: "Este pedido foi criado com pagamento simulado.",
       };
     }
@@ -200,6 +206,7 @@ export async function applyMercadoPagoSnapshot(
       orderId: order.id,
       orderStatus: status,
       becamePaid,
+      canceled,
       message,
     };
   });

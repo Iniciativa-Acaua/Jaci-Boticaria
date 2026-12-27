@@ -22,6 +22,8 @@ import {
   type PaymentMeta,
 } from "@/lib/domain/checkout";
 import {
+  notifyOrderCanceled,
+  notifyOrderDelivered,
   notifyOrderShipped,
   notifyPaymentApproved,
 } from "@/lib/notifications/orders";
@@ -52,6 +54,7 @@ export async function updateOrderStatusAction(
     return { ok: false, error: "Status inválido" };
   }
   const next = status as OrderStatus;
+  let changed = false;
 
   try {
     await db.transaction(async (tx) => {
@@ -84,6 +87,7 @@ export async function updateOrderStatusAction(
         .update(orders)
         .set({ status: next, paymentMeta: meta })
         .where(eq(orders.id, orderId));
+      changed = true;
     });
   } catch (e) {
     if (e instanceof TransitionError) return { ok: false, error: e.message };
@@ -93,8 +97,13 @@ export async function updateOrderStatusAction(
 
   revalidateOrderPaths(orderId);
 
-  if (next === "shipped") after(() => notifyOrderShipped(orderId));
-  if (next === "paid") after(() => notifyPaymentApproved(orderId));
+  // Só avisa quando o status realmente mudou (evita aviso duplicado)
+  if (changed) {
+    if (next === "paid") after(() => notifyPaymentApproved(orderId));
+    if (next === "shipped") after(() => notifyOrderShipped(orderId));
+    if (next === "delivered") after(() => notifyOrderDelivered(orderId));
+    if (next === "canceled") after(() => notifyOrderCanceled(orderId));
+  }
 
   return { ok: true, status: next };
 }
@@ -133,6 +142,7 @@ export async function syncOrderPaymentAction(
 
     const result = await applyMercadoPagoSnapshot(snapshot);
     if (result.becamePaid) after(() => notifyPaymentApproved(orderId));
+    else if (result.canceled) after(() => notifyOrderCanceled(orderId));
     revalidateOrderPaths(orderId);
 
     return result.found

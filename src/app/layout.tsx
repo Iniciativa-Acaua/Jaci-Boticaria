@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { Suspense } from "react";
 import MobileNavLoader from "@/components/layout/MobileNavLoader";
+import NotificationBellLoader from "@/components/layout/NotificationBellLoader";
 import StoreShell from "@/components/layout/StoreShell";
 import UserMenu from "@/components/layout/UserMenu";
 import "./globals.css";
@@ -43,6 +44,11 @@ export default function RootLayout({
           userMenu={
             <Suspense fallback={<span className="size-[26px]" />}>
               <UserMenu />
+            </Suspense>
+          }
+          notificationBell={
+            <Suspense fallback={null}>
+              <NotificationBellLoader />
             </Suspense>
           }
           mobileNav={

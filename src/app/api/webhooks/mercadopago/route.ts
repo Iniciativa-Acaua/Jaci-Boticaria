@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, after } from "next/server";
 import { applyMercadoPagoSnapshot } from "@/lib/checkout/order-payments";
 import { fetchMercadoPagoPayment } from "@/lib/checkout/payment/mercadopago";
-import { notifyPaymentApproved } from "@/lib/notifications/orders";
+import { notifyOrderCanceled, notifyPaymentApproved } from "@/lib/notifications/orders";
 
 // Webhook do Mercado Pago: o MP só avisa "houve mudança na order/pagamento X".
 // Buscamos a cobrança na API do MP (fonte da verdade) e aplicamos ao pedido.
@@ -55,9 +55,10 @@ export async function POST(request: Request) {
     const snapshot = await fetchMercadoPagoPayment(dataId);
     if (snapshot) {
       const result = await applyMercadoPagoSnapshot(snapshot);
-      if (result.becamePaid && result.orderId) {
+      if (result.orderId) {
         const orderId = result.orderId;
-        after(() => notifyPaymentApproved(orderId));
+        if (result.becamePaid) after(() => notifyPaymentApproved(orderId));
+        else if (result.canceled) after(() => notifyOrderCanceled(orderId));
       }
     }
     return NextResponse.json({ ok: true });

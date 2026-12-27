@@ -1,4 +1,5 @@
 import {
+  Bell,
   ChevronDown,
   Heart,
   LogOut,
@@ -12,6 +13,7 @@ import {
 import Link from "next/link";
 import { logoutAction } from "@/lib/auth/actions";
 import { getCurrentUser } from "@/lib/auth/session";
+import { getUnreadNotificationCount } from "@/lib/queries/notifications";
 
 const itemClass =
   "group/item flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition";
@@ -28,6 +30,7 @@ const initials = (name: string) =>
 
 export default async function UserMenu() {
   const user = await getCurrentUser();
+  const unread = user ? await getUnreadNotificationCount(user.id) : 0;
 
   if (!user) {
     return (
@@ -100,6 +103,15 @@ export default async function UserMenu() {
             <Link href="/conta/pedidos" className={linkClass}>
               <Package size={17} strokeWidth={1.6} className={iconClass} />
               Meus pedidos
+            </Link>
+            <Link href="/conta/notificacoes" className={linkClass}>
+              <Bell size={17} strokeWidth={1.6} className={iconClass} />
+              Notificações
+              {unread > 0 && (
+                <span className="ml-auto rounded-full bg-rose/10 px-2 py-0.5 text-[11px] font-semibold text-rose">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
             </Link>
             <Link href="/conta/cupons" className={linkClass}>
               <Ticket size={17} strokeWidth={1.6} className={iconClass} />
