@@ -1,5 +1,6 @@
 "use server";
 
+import { TOO_MANY, clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { and, count, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -246,6 +247,7 @@ export async function claimCouponAction(
 
   const code = text(fd, "code").trim().toUpperCase();
   if (!code) return { error: "Digite o código do cupom" };
+  if (!(await rateLimit(`cupom:${user.id}`, 10, 10 * 60))) return { error: TOO_MANY };
 
   const [coupon] = await db
     .select()

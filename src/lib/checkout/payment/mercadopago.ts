@@ -398,20 +398,42 @@ export async function createMercadoPagoCharge(
     };
   }
 
-  const res = await fetch(`${MP_API}/v1/orders`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      // Idempotência: mesma chave para o mesmo pedido
-      "X-Idempotency-Key": ctx.orderId,
-    },
-    body: JSON.stringify(buildOrderBody(request, ctx)),
-    cache: "no-store",
-    signal: AbortSignal.timeout(20_000),
-  });
+  // Sem resposta clara (rede, timeout, 5xx) NÃO quer dizer recusado: o MP pode ter
+  // cobrado. Repetimos com a mesma chave de idempotência (não duplica) e, se
+  // continuar sem resposta, o pedido fica pendente até o webhook confirmar.
+  const unconfirmed: ChargeResult = {
+    ok: true,
+    status: "pending",
+    meta: { provider: "mercadopago", statusDetail: "unconfirmed" },
+  };
+  const body = JSON.stringify(buildOrderBody(request, ctx));
+  let res: Response | null = null;
+  let raw = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      res = await fetch(`${MP_API}/v1/orders`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          // Idempotência: mesma chave para o mesmo pedido
+          "X-Idempotency-Key": ctx.orderId,
+        },
+        body,
+        cache: "no-store",
+        signal: AbortSignal.timeout(20_000),
+      });
+      raw = await res.text();
+      if (res.status < 500 && res.status !== 409) break;
+    } catch (e) {
+      console.error(`[mercadopago] sem resposta (pedido ${ctx.orderNumber}):`, e);
+      res = null;
+    }
+  }
+  if (!res || res.status >= 500 || res.status === 409) {
+    return unconfirmed;
+  }
 
-  const raw = await res.text();
   let json: unknown = null;
   try {
     json = JSON.parse(raw);
@@ -431,11 +453,13 @@ export async function createMercadoPagoCharge(
     return {
       ok: false,
       error:
-        res.status >= 500 || res.status === 429
+        res.status === 429
           ? "O serviço de pagamento está instável. Tente novamente em instantes."
           : "Não foi possível processar o pagamento. Confira os dados e tente novamente.",
     };
   }
+
+  if (!json) return unconfirmed;
 
   const snapshot = orderToSnapshot(json as MpOrderResource, {
     now,
@@ -527,6 +551,11 @@ export async function createMercadoPagoCharge(
             : {}),
       },
     };
+  }
+
+  // Status que não conhecemos: não cancela, espera o webhook
+  if (snapshot.status === "unknown") {
+    return { ok: true, status: "pending", meta: baseMeta };
   }
 
   // failed / canceled / expirados e demais status negativos

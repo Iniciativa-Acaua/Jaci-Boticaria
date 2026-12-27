@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
+import { TOO_MANY, clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "./password";
 import { safeNext } from "./redirect";
@@ -83,6 +84,10 @@ export async function registerAction(
   }
   const { name, email, phone, cpf, password } = parsed.data;
 
+  if (!(await rateLimit(`cadastro:${await clientIp()}`, 10, 60 * 60))) {
+    return { error: TOO_MANY, fields };
+  }
+
   let userId: string;
   try {
     const [created] = await db
@@ -128,6 +133,16 @@ export async function loginAction(
 
   if (!email || !password) {
     return { error: "Informe e-mail e senha", fields };
+  }
+
+  // Freia tentativa de adivinhar senhas (por IP e por conta)
+  const ip = await clientIp();
+  if (
+    !(await rateLimit(`login-ip:${ip}`, 30, 15 * 60)) ||
+    !(await rateLimit(`login:${email}:${ip}`, 8, 15 * 60)) ||
+    !(await rateLimit(`login-email:${email}`, 40, 15 * 60))
+  ) {
+    return { error: TOO_MANY, fields };
   }
 
   const [user] = await db

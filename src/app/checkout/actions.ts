@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, gt, inArray, isNull, or, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db } from "@/db";
@@ -12,7 +12,9 @@ import {
   productImages,
   products,
   productVariants,
+  users,
 } from "@/db/schema";
+import { TOO_MANY, clientIp, rateLimit } from "@/lib/security/rate-limit";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
   createAddress,
@@ -41,6 +43,9 @@ import {
 } from "@/lib/validators/checkout";
 
 const EXPIRED = "Sua sessão expirou. Entre novamente.";
+
+// Impede que uma conta reserve o estoque inteiro com pedidos que nunca paga
+const MAX_PENDING_ORDERS = 3;
 
 // ───────────── Tipos compartilhados com o cliente ─────────────
 
@@ -221,7 +226,9 @@ export async function quoteCartAction(input: unknown): Promise<QuoteActionResult
   let coupon: AppliedCoupon | null = null;
   let couponError: string | null = null;
   const code = parsed.data.couponCode;
-  if (code) {
+  if (code && !(await rateLimit(`cotacao-cupom:${await clientIp()}`, 60, 10 * 60))) {
+    couponError = TOO_MANY;
+  } else if (code) {
     if (subtotal === 0) {
       couponError = "Adicione itens disponíveis para aplicar o cupom.";
     } else {
@@ -294,6 +301,11 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
   const user = await getCurrentUser();
   if (!user) return { ok: false, error: EXPIRED };
 
+  // Limita cobranças seguidas (ex.: teste de cartões roubados)
+  if (!(await rateLimit(`pedido:${user.id}`, 8, 10 * 60))) {
+    return { ok: false, error: TOO_MANY };
+  }
+
   const provider = getPaymentProvider();
   // Em produção, pagamento simulado só com liberação explícita (evita "vender" sem cobrar)
   if (
@@ -339,6 +351,18 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
   try {
     created = await db.transaction(async (tx) => {
       const now = new Date();
+
+      // Trava o usuário: cliques simultâneos são atendidos um de cada vez
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, user.id)).for("update");
+      const [pending] = await tx
+        .select({ value: count() })
+        .from(orders)
+        .where(and(eq(orders.userId, user.id), eq(orders.status, "pending")));
+      if (pending.value >= MAX_PENDING_ORDERS) {
+        throw new CheckoutError(
+          "Você já tem pedidos aguardando pagamento. Pague ou aguarde o vencimento antes de criar outro (veja em Meus pedidos).",
+        );
+      }
 
       // 1. Endereço precisa pertencer ao usuário
       const [address] = await tx
@@ -564,7 +588,11 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
   }
 
   const paidByProvider = charge.status === "paid";
-  const alreadyNotified = await db.transaction(async (tx) => {
+  let alreadyNotified = false;
+  // A cobrança já aconteceu: uma falha aqui não pode levar o cliente a pagar de novo
+  // (o webhook confirma o pedido pela external_reference).
+  try {
+  alreadyNotified = await db.transaction(async (tx) => {
     const [order] = await tx
       .select()
       .from(orders)
@@ -589,6 +617,9 @@ export async function placeOrderAction(input: unknown): Promise<PlaceOrderResult
     // Se o webhook já marcou como pago, ele já disparou o aviso de aprovação
     return Boolean(prev.paidAt) && order.status === "paid";
   });
+  } catch (e) {
+    console.error("[checkout] cobrança criada, mas falhou ao gravar no pedido:", created.orderId, e);
+  }
 
   revalidatePath("/conta", "layout");
   revalidateOrderPaths(created.orderId);

@@ -56,6 +56,15 @@ function PaymentBox({ order }: { order: OrderDTO }) {
     );
   }
 
+  if (order.status === "pending" && meta?.statusDetail === "unconfirmed") {
+    return (
+      <p role="status" className="rounded-3xl bg-amber-50 p-5 text-sm text-amber-800">
+        Ainda estamos confirmando este pagamento com o Mercado Pago. Não pague
+        nem refaça o pedido agora; o status é atualizado automaticamente.
+      </p>
+    );
+  }
+
   if (order.paymentMethod === "pix" && meta?.pix) {
     const expired = order.pixExpired;
 
