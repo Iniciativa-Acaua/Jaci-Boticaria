@@ -1,9 +1,13 @@
-import { CheckCircle2, Plus, Search } from "lucide-react";
+import { CheckCircle2, Plus, Search, Tags } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import ProductsTable from "@/components/admin/ProductsTable";
-import { getAdminProducts } from "@/lib/queries/admin";
-import { PRODUCT_TYPES } from "@/lib/domain/product-options";
+import {
+  getAdminCategoriesOverview,
+  getAdminProducts,
+  isUuid,
+} from "@/lib/queries/admin";
+import { PRODUCT_TYPES, type ProductType } from "@/lib/domain/product-options";
 
 type Params = Record<string, string | string[] | undefined>;
 type Props = { searchParams: Promise<Params> };
@@ -19,25 +23,26 @@ async function Content({ searchParams }: Props) {
   const status =
     statusParam === "ativos" || statusParam === "inativos" ? statusParam : undefined;
   const page = Math.max(1, parseInt(one(sp.page) ?? "1", 10) || 1);
+  const catParam = one(sp.cat);
+  const categoryId = catParam && isUuid(catParam) ? catParam : undefined;
 
-  const { items, total, totalPages } = await getAdminProducts({
-    q,
-    type,
-    status,
-    page,
-  });
+  const [{ items, total, totalPages }, allCategories] = await Promise.all([
+    getAdminProducts({ q, type, status, categoryId, page }),
+    getAdminCategoriesOverview(),
+  ]);
 
   const pageHref = (n: number) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     if (type) p.set("tipo", type);
     if (status) p.set("status", status);
+    if (categoryId) p.set("cat", categoryId);
     if (n > 1) p.set("page", String(n));
     const qs = p.toString();
     return qs ? `/admin/produtos?${qs}` : "/admin/produtos";
   };
 
-  const filtered = Boolean(q || type || status);
+  const filtered = Boolean(q || type || status || categoryId);
   const selectClass =
     "min-w-0 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-rose focus:ring-4 focus:ring-rose/15";
 
@@ -60,16 +65,24 @@ async function Content({ searchParams }: Props) {
           <h1 className="mt-1 font-serif text-4xl">Produtos</h1>
           <p className="mt-1 text-sm text-ink/60">
             {total} {total === 1 ? "produto" : "produtos"}
-            {filtered && " encontrados"}
+            {filtered && (total === 1 ? " encontrado" : " encontrados")}
           </p>
         </div>
 
-        <Link
-          href="/admin/produtos/novo"
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose sm:w-auto"
-        >
-          <Plus size={16} /> Novo produto
-        </Link>
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row">
+          <Link
+            href="/admin/categorias"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-ink/20 bg-white px-5 py-3 text-sm font-medium transition hover:border-rose hover:text-rose sm:w-auto"
+          >
+            <Tags size={16} /> Categorias
+          </Link>
+          <Link
+            href="/admin/produtos/novo"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose sm:w-auto"
+          >
+            <Plus size={16} /> Novo produto
+          </Link>
+        </div>
       </div>
 
       {/* Formulário comum (GET): funciona sem JavaScript */}
@@ -105,6 +118,31 @@ async function Content({ searchParams }: Props) {
           <option value="">Todos os status</option>
           <option value="ativos">Ativos</option>
           <option value="inativos">Inativos</option>
+        </select>
+
+        <select
+          name="cat"
+          defaultValue={categoryId ?? ""}
+          aria-label="Categoria"
+          className={`${selectClass} col-span-2 w-full sm:col-span-1 sm:w-auto`}
+        >
+          <option value="">Todas as categorias</option>
+          {(["perfume", "roupa"] as ProductType[]).map((t) => {
+            const group = allCategories.filter((c) => c.type === t);
+            if (!group.length) return null;
+            return (
+              <optgroup
+                key={t}
+                label={t === "perfume" ? "Perfumes" : "Roupas"}
+              >
+                {group.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
         </select>
 
         <button

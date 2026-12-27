@@ -61,6 +61,7 @@ export async function getAdminProducts(opts: {
   q?: string;
   type?: ProductType;
   status?: "ativos" | "inativos";
+  categoryId?: string;
   page: number;
 }) {
   await requireAdmin();
@@ -69,6 +70,7 @@ export async function getAdminProducts(opts: {
   if (opts.type) conditions.push(eq(products.type, opts.type));
   if (opts.status === "ativos") conditions.push(eq(products.isActive, true));
   if (opts.status === "inativos") conditions.push(eq(products.isActive, false));
+  if (opts.categoryId) conditions.push(eq(products.categoryId, opts.categoryId));
 
   // Cada palavra precisa aparecer no nome, na marca ou em algum SKU
   for (const word of (opts.q ?? "").split(/\s+/).filter(Boolean)) {
@@ -239,6 +241,33 @@ export async function getAdminCategories(type: ProductType) {
     .from(categories)
     .where(eq(categories.type, type))
     .orderBy(categories.name);
+}
+
+export type AdminCategoryRow = {
+  id: string;
+  name: string;
+  slug: string;
+  type: ProductType;
+  productCount: number;
+};
+
+// Todas as categorias com a quantidade de produtos em cada uma (tela de categorias e filtro de produtos)
+export async function getAdminCategoriesOverview(): Promise<AdminCategoryRow[]> {
+  await requireAdmin();
+  const rows = await db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      type: categories.type,
+      productCount: count(products.id),
+    })
+    .from(categories)
+    .leftJoin(products, eq(products.categoryId, categories.id))
+    .groupBy(categories.id)
+    .orderBy(categories.type, categories.name);
+
+  return rows.map((r) => ({ ...r, productCount: Number(r.productCount) }));
 }
 
 // ───────────── Dashboard ─────────────

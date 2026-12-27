@@ -1,3 +1,5 @@
+import type { ProductType } from "@/lib/domain/product-options";
+import CategoryPicker from "./CategoryPicker";
 import ImagesField from "./ImagesField";
 import type { BaseInitial, CategoryOption } from "./form-utils";
 import { Field, inputClass } from "./ui";
@@ -7,13 +9,16 @@ import { Field, inputClass } from "./ui";
 
 /**
  * Props: `categories` alimenta o select; `initial` preenche os valores
- * ao editar (vazio no cadastro).
+ * ao editar (vazio no cadastro); `type` define o tipo das categorias
+ * criadas pelo atalho "Nova categoria".
  */
 export default function BaseFields({
   categories,
+  type,
   initial,
 }: {
   categories: CategoryOption[];
+  type: ProductType;
   initial?: BaseInitial;
 }) {
   return (
@@ -36,23 +41,11 @@ export default function BaseFields({
         />
       </Field>
 
-      <Field label="Categoria">
-        <select
-          name="categoryId"
-          required
-          defaultValue={initial?.categoryId ?? ""}
-          className={inputClass}
-        >
-          <option value="" disabled>
-            Selecione
-          </option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <CategoryPicker
+        categories={categories}
+        type={type}
+        defaultValue={initial?.categoryId}
+      />
 
       <Field label="Descrição" className="sm:col-span-2">
         <textarea

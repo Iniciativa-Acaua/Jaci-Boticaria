@@ -73,7 +73,7 @@ export default function ClothingForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <Section title="Informações gerais">
-        <BaseFields categories={categories} initial={initial} />
+        <BaseFields categories={categories} type="roupa" initial={initial} />
       </Section>
 
       <Section title="Detalhes da roupa">

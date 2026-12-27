@@ -247,10 +247,26 @@ export async function getCatalogFacets(type?: ProductType): Promise<CatalogFacet
   );
 
   const [cats, brandRows, sizeRows, volumeRows, [range]] = await Promise.all([
+    // Só categorias que têm produto ativo: categoria recém-criada não aparece vazia na loja
     db
       .select({ name: categories.name, slug: categories.slug })
       .from(categories)
-      .where(type ? eq(categories.type, type) : undefined)
+      .where(
+        and(
+          type ? eq(categories.type, type) : undefined,
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(products)
+              .where(
+                and(
+                  eq(products.categoryId, categories.id),
+                  eq(products.isActive, true),
+                ),
+              ),
+          ),
+        ),
+      )
       .orderBy(categories.name),
     db
       .selectDistinct({ brand: products.brand })

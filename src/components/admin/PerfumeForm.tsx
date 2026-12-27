@@ -96,7 +96,7 @@ export default function PerfumeForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <Section title="Informações gerais">
-        <BaseFields categories={categories} initial={initial} />
+        <BaseFields categories={categories} type="perfume" initial={initial} />
       </Section>
 
       <Section title="Detalhes do perfume">
