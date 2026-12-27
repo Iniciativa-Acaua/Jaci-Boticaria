@@ -4,6 +4,7 @@ import { Check, Loader2 } from "lucide-react";
 import { useActionState, useState } from "react";
 import { updateProfileAction, type FormState } from "@/app/conta/actions";
 import { Field, inputClass } from "@/components/admin/ui";
+import { formatCpf } from "@/lib/domain/cpf";
 import AvatarUploader from "./AvatarUploader";
 
 const initial: FormState = {};
@@ -16,6 +17,7 @@ export default function ProfileForm({
     name: string;
     email: string;
     phone: string | null;
+    cpf: string | null;
     avatarUrl: string | null;
   };
 }) {
@@ -23,6 +25,7 @@ export default function ProfileForm({
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
   const [phone, setPhone] = useState(profile.phone ?? "");
+  const [cpf, setCpf] = useState(profile.cpf ? formatCpf(profile.cpf) : "");
 
   const emailChanged = email.trim().toLowerCase() !== profile.email;
 
@@ -66,17 +69,31 @@ export default function ProfileForm({
           </Field>
         )}
 
-        <Field label="Telefone (opcional)">
-          <input
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="(84) 99999-9999"
-            className={inputClass}
-          />
-        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Telefone (opcional)">
+            <input
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="(84) 99999-9999"
+              className={inputClass}
+            />
+          </Field>
+
+          <Field label="CPF (opcional)" hint="Agiliza pagamentos e a nota fiscal.">
+            <input
+              name="cpf"
+              autoComplete="off"
+              inputMode="numeric"
+              value={cpf}
+              onChange={(e) => setCpf(formatCpf(e.target.value))}
+              placeholder="000.000.000-00"
+              className={inputClass}
+            />
+          </Field>
+        </div>
 
         {state.error && (
           <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">

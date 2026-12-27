@@ -76,6 +76,7 @@ export const getCurrentUser = cache(async () => {
         id: users.id,
         name: users.name,
         email: users.email,
+        cpf: users.cpf,
         role: users.role,
         status: users.status,
         avatarUrl: users.avatarUrl,

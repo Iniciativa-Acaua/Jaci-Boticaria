@@ -9,6 +9,7 @@ type Props = {
   quote: QuoteResult | null;
   quoting: boolean;
   shipping: number;
+  shippingLabel?: string;
   discount: number;
   total: number;
   demo: boolean;
@@ -24,6 +25,7 @@ export default function OrderSummary({
   quote,
   quoting,
   shipping,
+  shippingLabel,
   discount,
   total,
   demo,
@@ -38,7 +40,7 @@ export default function OrderSummary({
   const missingForFreeShipping = FREE_SHIPPING_FROM - subtotal;
 
   return (
-    <aside className="space-y-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6 lg:sticky lg:top-4">
+    <aside className="min-w-0 space-y-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/10 sm:p-6 lg:sticky lg:top-4">
       <div className="flex items-center justify-between">
         <h2 className="font-serif text-2xl">Resumo do pedido</h2>
         {quoting && quote && (
@@ -174,8 +176,13 @@ export default function OrderSummary({
           <dt className="text-ink/65">Subtotal</dt>
           <dd>{formatPrice(subtotal)}</dd>
         </div>
-        <div className="flex justify-between">
-          <dt className="text-ink/65">Entrega</dt>
+        <div className="flex justify-between gap-3">
+          <dt className="text-ink/65">
+            Entrega
+            {shippingLabel && (
+              <span className="block text-xs text-ink/45">{shippingLabel}</span>
+            )}
+          </dt>
           <dd>
             {shipping === 0 ? (
               <span className="font-medium text-green-700">Grátis</span>

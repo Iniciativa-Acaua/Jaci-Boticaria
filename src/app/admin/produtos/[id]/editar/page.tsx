@@ -56,7 +56,7 @@ async function Content({ params }: Props) {
 
 export default function EditProductPage({ params }: Props) {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-blush" />}>
         <Content params={params} />
       </Suspense>

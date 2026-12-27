@@ -13,6 +13,7 @@ export async function GET() {
       nome: users.name,
       email: users.email,
       telefone: users.phone,
+      cpf: users.cpf,
       cadastro: users.createdAt,
       receberPromocoes: users.notifyPromotions,
       receberAtualizacoesDePedidos: users.notifyOrders,

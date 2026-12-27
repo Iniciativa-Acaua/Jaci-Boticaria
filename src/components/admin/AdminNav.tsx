@@ -5,9 +5,8 @@ import {
   LogOut,
   Mail,
   Package,
+  PackageCheck,
   ReceiptText,
-  Ticket,
-  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -67,12 +66,14 @@ const items = [
   },
 ];
 
+// No celular a barra flutuante mostra só o essencial (dashboard, pedidos, a
+// separar, produtos e mensagens); cupons, usuários e newsletter ficam no
+// acesso rápido do dashboard.
 const tabIcons: Record<string, typeof Package> = {
   dashboard: LayoutDashboard,
   pedidos: ReceiptText,
+  separar: PackageCheck,
   produtos: Package,
-  cupons: Ticket,
-  usuarios: Users,
   mensagens: Mail,
 };
 

@@ -8,6 +8,7 @@ import { users } from "@/db/schema";
 import { hashPassword, verifyPassword } from "./password";
 import { safeNext } from "./redirect";
 import { createSession, destroySession } from "./session";
+import { requiredCpfRule, requiredPhoneRule } from "@/lib/validators/user";
 
 // Server actions de cadastro, login e logout.
 
@@ -15,15 +16,18 @@ import { createSession, destroySession } from "./session";
 // digitados para repreencher o form (nunca inclui senha).
 export type AuthState = {
   error?: string;
-  fields?: { name?: string; email?: string };
+  fields?: { name?: string; email?: string; phone?: string; cpf?: string };
 };
 
-// Validação do cadastro: e-mail normalizado (trim + minúsculas) e senha de 8 a 128
-// caracteres (o teto evita custo excessivo no scrypt); confirmação deve ser igual.
+// Validação do cadastro: e-mail normalizado (trim + minúsculas), telefone com DDD,
+// CPF válido e senha de 8 a 128 caracteres (o teto evita custo excessivo no scrypt);
+// a confirmação deve ser igual.
 const registerSchema = z
   .object({
     name: z.string().trim().min(2, "Informe seu nome"),
     email: z.string().trim().toLowerCase().email("E-mail inválido"),
+    phone: requiredPhoneRule,
+    cpf: requiredCpfRule,
     password: z
       .string()
       .min(8, "A senha precisa ter ao menos 8 caracteres")
@@ -44,6 +48,12 @@ function pgCode(e: unknown) {
   return err?.code ?? err?.cause?.code;
 }
 
+// Nome da restrição violada (ex.: "users_cpf_unique"), para saber qual campo repetiu.
+function pgConstraint(e: unknown) {
+  const err = e as { constraint?: string; cause?: { constraint?: string } };
+  return err?.constraint ?? err?.cause?.constraint ?? "";
+}
+
 /**
  * Cria a conta de cliente, abre a sessão e redireciona para `next` (validado
  * por safeNext). Em caso de erro, devolve a mensagem e os campos digitados.
@@ -55,28 +65,46 @@ export async function registerAction(
   const raw = {
     name: text(formData, "name"),
     email: text(formData, "email"),
+    phone: text(formData, "phone"),
+    cpf: text(formData, "cpf"),
     password: text(formData, "password"),
     confirm: text(formData, "confirm"),
   };
-  const fields = { name: raw.name, email: raw.email };
+  const fields = {
+    name: raw.name,
+    email: raw.email,
+    phone: raw.phone,
+    cpf: raw.cpf,
+  };
 
   const parsed = registerSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos", fields };
   }
-  const { name, email, password } = parsed.data;
+  const { name, email, phone, cpf, password } = parsed.data;
 
   let userId: string;
   try {
     const [created] = await db
       .insert(users)
-      .values({ name, email, passwordHash: await hashPassword(password) })
+      .values({
+        name,
+        email,
+        phone,
+        cpf,
+        passwordHash: await hashPassword(password),
+      })
       .returning({ id: users.id });
     userId = created.id;
   } catch (e) {
-    // 23505 = violação de unicidade: o e-mail já está cadastrado
+    // 23505 = violação de unicidade: e-mail ou CPF já cadastrado
     if (pgCode(e) === "23505") {
-      return { error: "Já existe uma conta com esse e-mail", fields };
+      return {
+        error: pgConstraint(e).includes("cpf")
+          ? "Já existe uma conta com esse CPF"
+          : "Já existe uma conta com esse e-mail",
+        fields,
+      };
     }
     console.error(e);
     return { error: "Não foi possível criar a conta. Tente de novo.", fields };
@@ -133,10 +161,7 @@ export async function loginAction(
 
   await createSession(user.id);
   redirect(
-    safeNext(
-      formData.get("next"),
-      user.role === "admin" ? "/admin/produtos/novo" : "/",
-    ),
+    safeNext(formData.get("next"), user.role === "admin" ? "/admin" : "/"),
   );
 }
 

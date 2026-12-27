@@ -1,9 +1,17 @@
 "use client";
 
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Sparkles, Truck, Zap } from "lucide-react";
 import { useState } from "react";
 import { saveAddressAction } from "@/app/checkout/actions";
-import { formatZip, type AddressDTO } from "@/lib/domain/checkout";
+import {
+  calcShipping,
+  formatZip,
+  FREE_SHIPPING_FROM,
+  SHIPPING_OPTIONS,
+  type AddressDTO,
+  type ShippingOptionId,
+} from "@/lib/domain/checkout";
+import { formatPrice } from "@/lib/utils/format";
 import AddressForm, { type AddressFormValues } from "./AddressForm";
 
 type Props = {
@@ -11,6 +19,9 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onCreated: (result: { address: AddressDTO; addresses: AddressDTO[] }) => void;
+  shippingOptionId: ShippingOptionId;
+  onShippingChange: (id: ShippingOptionId) => void;
+  subtotal: number;
   onNext: () => void;
   nextDisabled: boolean;
   nextHint?: string | null;
@@ -22,6 +33,9 @@ export default function AddressStep({
   selectedId,
   onSelect,
   onCreated,
+  shippingOptionId,
+  onShippingChange,
+  subtotal,
   onNext,
   nextDisabled,
   nextHint,
@@ -122,6 +136,84 @@ export default function AddressStep({
           <Plus size={16} /> Adicionar novo endereço
         </button>
       )}
+
+      <div className="space-y-3 border-t border-ink/10 pt-5">
+        <div>
+          <h3 className="flex items-center gap-2 font-serif text-xl">
+            <Truck size={18} className="text-rose" /> Forma de entrega
+          </h3>
+          <p className="mt-1 text-sm text-ink/60">
+            Escolha como prefere receber o pedido.
+          </p>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {SHIPPING_OPTIONS.map((o) => {
+            const price = calcShipping(o.id, subtotal);
+            const selected = o.id === shippingOptionId;
+            const Icon = o.id === "express" ? Zap : Truck;
+            return (
+              <label
+                key={o.id}
+                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 text-sm transition ${
+                  selected
+                    ? "border-rose bg-rose/5 ring-1 ring-rose"
+                    : "border-ink/10 bg-cream/30 hover:border-ink/25"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="shipping"
+                  checked={selected}
+                  onChange={() => onShippingChange(o.id)}
+                  className="mt-1 accent-rose"
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <Icon
+                      size={16}
+                      className={selected ? "text-rose" : "text-ink/45"}
+                    />
+                    {o.label}
+                  </span>
+                  <span className="mt-1 block text-xs text-ink/55">
+                    Chega em {o.eta}
+                  </span>
+                </span>
+                <span
+                  className={`shrink-0 whitespace-nowrap text-sm font-semibold ${
+                    price === 0 ? "text-green-700" : "text-ink"
+                  }`}
+                >
+                  {price === 0 ? "Grátis" : formatPrice(price)}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+
+        <p className="flex items-start gap-1.5 text-xs text-ink/55">
+          {subtotal >= FREE_SHIPPING_FROM ? (
+            <>
+              <Sparkles size={13} className="mt-0.5 shrink-0 text-rose" />
+              <span>Você ganhou a entrega padrão grátis!</span>
+            </>
+          ) : subtotal > 0 ? (
+            <span>
+              Faltam{" "}
+              <strong className="font-medium text-ink/70">
+                {formatPrice(FREE_SHIPPING_FROM - subtotal)}
+              </strong>{" "}
+              para a entrega padrão sair grátis.
+            </span>
+          ) : (
+            <span>
+              Entrega padrão grátis em compras acima de{" "}
+              {formatPrice(FREE_SHIPPING_FROM)}.
+            </span>
+          )}
+        </p>
+      </div>
 
       <div className="flex flex-col-reverse gap-3 border-t border-ink/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="text-xs text-ink/55" aria-live="polite">

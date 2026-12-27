@@ -11,7 +11,7 @@ import { getCurrentUser } from "./session";
  */
 export async function requireAdmin() {
   const user = await getCurrentUser();
-  if (!user) redirect("/entrar?next=/admin/produtos");
+  if (!user) redirect("/entrar?next=/admin");
   if (user.role !== "admin") redirect("/");
   return user;
 }

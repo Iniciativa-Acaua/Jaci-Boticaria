@@ -187,14 +187,14 @@ async function Content() {
 
       <section className="space-y-4">
         <h2 className="font-serif text-2xl">Acesso rápido</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {quick.map(({ href, label, desc, Icon, badge, tone }) => (
             <Link
               key={href}
               href={href}
-              className="group flex min-w-0 items-center gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md"
+              className="group flex min-w-0 flex-col gap-2.5 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10 transition hover:-translate-y-0.5 hover:shadow-md sm:flex-row sm:items-center sm:gap-4"
             >
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blush transition group-hover:bg-rose">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-blush transition group-hover:bg-rose sm:size-11">
                 <Icon
                   size={20}
                   strokeWidth={1.5}
@@ -222,7 +222,7 @@ async function Content() {
               </span>
               <ChevronRight
                 size={16}
-                className="shrink-0 text-ink/30 transition group-hover:translate-x-0.5 group-hover:text-rose"
+                className="hidden shrink-0 text-ink/30 transition group-hover:translate-x-0.5 group-hover:text-rose sm:block"
               />
             </Link>
           ))}
@@ -230,11 +230,11 @@ async function Content() {
       </section>
 
       <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-ink/10">
-        <div className="flex items-center justify-between gap-4 border-b border-ink/10 px-5 py-4">
-          <h2 className="font-serif text-2xl">Pedidos recentes</h2>
+        <div className="flex items-center justify-between gap-3 border-b border-ink/10 px-5 py-4">
+          <h2 className="font-serif text-xl sm:text-2xl">Pedidos recentes</h2>
           <Link
             href="/admin/pedidos"
-            className="flex items-center gap-1 text-sm text-rose transition hover:underline"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-sm text-rose transition hover:underline"
           >
             Ver todos <ChevronRight size={16} />
           </Link>
@@ -280,7 +280,7 @@ async function Content() {
 
 export default function AdminDashboardPage() {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <Suspense
         fallback={
           <div className="h-[600px] animate-pulse rounded-3xl bg-blush" />

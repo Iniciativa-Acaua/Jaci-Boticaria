@@ -20,8 +20,9 @@ async function Content({ searchParams }: Props) {
 
   return (
     <AuthCard
+      eyebrow="Bem-vindo à Essência"
       title="Criar conta"
-      subtitle="Leva menos de um minuto."
+      subtitle="Leva menos de um minuto. Preencha seus dados e aproveite o melhor da loja."
       footer={
         <>
           Já tem conta?{" "}

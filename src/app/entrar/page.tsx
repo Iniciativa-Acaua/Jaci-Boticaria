@@ -20,8 +20,9 @@ async function Content({ searchParams }: Props) {
 
   return (
     <AuthCard
+      eyebrow="Que bom te ver"
       title="Entrar"
-      subtitle="Acesse sua conta para continuar."
+      subtitle="Acesse sua conta para acompanhar pedidos, cupons e ofertas exclusivas."
       footer={
         <>
           Ainda não tem conta?{" "}

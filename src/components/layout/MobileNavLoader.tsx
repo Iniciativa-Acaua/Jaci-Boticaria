@@ -5,7 +5,11 @@ export default async function MobileNavLoader() {
   const user = await getCurrentUser();
   return (
     <MobileNav
-      user={user ? { name: user.name, avatarUrl: user.avatarUrl } : null}
+      user={
+        user
+          ? { name: user.name, avatarUrl: user.avatarUrl, role: user.role }
+          : null
+      }
     />
   );
 }

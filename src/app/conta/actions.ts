@@ -27,6 +27,12 @@ function pgCode(e: unknown) {
   return err?.code ?? err?.cause?.code;
 }
 
+// Nome da restrição violada (ex.: "users_cpf_unique"), para saber qual campo repetiu.
+function pgConstraint(e: unknown) {
+  const err = e as { constraint?: string; cause?: { constraint?: string } };
+  return err?.constraint ?? err?.cause?.constraint ?? "";
+}
+
 // Atualiza o nome e a foto também no menu do topo
 const refreshAccount = () => {
   revalidatePath("/", "layout");
@@ -45,6 +51,7 @@ export async function updateProfileAction(
     name: text(fd, "name"),
     email: text(fd, "email"),
     phone: text(fd, "phone"),
+    cpf: text(fd, "cpf"),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Dados inválidos" };
@@ -68,7 +75,13 @@ export async function updateProfileAction(
   try {
     await db.update(users).set(data).where(eq(users.id, user.id));
   } catch (e) {
-    if (pgCode(e) === "23505") return { error: "Já existe uma conta com esse e-mail" };
+    if (pgCode(e) === "23505") {
+      return {
+        error: pgConstraint(e).includes("cpf")
+          ? "Já existe uma conta com esse CPF"
+          : "Já existe uma conta com esse e-mail",
+      };
+    }
     console.error(e);
     return { error: "Não foi possível salvar os dados" };
   }

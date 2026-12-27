@@ -48,7 +48,7 @@ function VariantCard({
               type="button"
               onClick={onRemove}
               aria-label="Remover variação"
-              className="text-ink/40 transition hover:text-red-600"
+              className="flex size-8 items-center justify-center rounded-full text-ink/45 transition hover:bg-white hover:text-red-600"
             >
               <Trash2 size={16} />
             </button>
@@ -56,7 +56,7 @@ function VariantCard({
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {kind === "perfume" ? (
           <Field label="Volume (ml)">
             <input
@@ -93,7 +93,10 @@ function VariantCard({
           </>
         )}
 
-        <Field label="SKU">
+        <Field
+          label="SKU"
+          className={kind === "roupa" ? "col-span-2 sm:col-span-1" : undefined}
+        >
           <input
             name="v_sku"
             required
@@ -136,7 +139,7 @@ function VariantCard({
           />
         </Field>
 
-        <Field label="Estoque">
+        <Field label="Estoque" className="col-span-2 sm:col-span-1">
           <input
             name="v_stock"
             type="number"

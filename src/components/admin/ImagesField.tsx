@@ -203,7 +203,7 @@ export default function ImagesField({
       )}
 
       {items.length > 0 && (
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {items.map((item, i) => (
             <li
               key={item.key}
@@ -233,12 +233,12 @@ export default function ImagesField({
               )}
 
               {i === firstDone && item.url && (
-                <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] font-medium text-white">
+                <span className="absolute bottom-1.5 left-1.5 rounded-full bg-ink/85 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur">
                   Principal
                 </span>
               )}
 
-              <div className="absolute inset-x-1.5 top-1.5 flex justify-end gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+              <div className="absolute inset-x-1 top-1 flex justify-end gap-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                 {item.url && (
                   <>
                     <button
@@ -246,18 +246,18 @@ export default function ImagesField({
                       onClick={() => move(i, -1)}
                       disabled={i === 0}
                       aria-label="Mover para antes"
-                      className="flex size-7 items-center justify-center rounded-full bg-white/90 text-ink shadow transition hover:text-rose disabled:opacity-30"
+                      className="flex size-8 items-center justify-center rounded-full bg-white/90 text-ink shadow transition hover:text-rose disabled:opacity-30"
                     >
-                      <ArrowLeft size={14} />
+                      <ArrowLeft size={15} />
                     </button>
                     <button
                       type="button"
                       onClick={() => move(i, 1)}
                       disabled={i === items.length - 1}
                       aria-label="Mover para depois"
-                      className="flex size-7 items-center justify-center rounded-full bg-white/90 text-ink shadow transition hover:text-rose disabled:opacity-30"
+                      className="flex size-8 items-center justify-center rounded-full bg-white/90 text-ink shadow transition hover:text-rose disabled:opacity-30"
                     >
-                      <ArrowRight size={14} />
+                      <ArrowRight size={15} />
                     </button>
                   </>
                 )}
@@ -265,9 +265,9 @@ export default function ImagesField({
                   type="button"
                   onClick={() => remove(item.key)}
                   aria-label="Remover imagem"
-                  className="flex size-7 items-center justify-center rounded-full bg-white/90 text-red-600 shadow transition hover:bg-red-600 hover:text-white"
+                  className="flex size-8 items-center justify-center rounded-full bg-white/90 text-red-600 shadow transition hover:bg-red-600 hover:text-white"
                 >
-                  <Trash2 size={14} />
+                  <Trash2 size={15} />
                 </button>
               </div>
             </li>

@@ -2,9 +2,11 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
+  IdCard,
   KeyRound,
   MapPin,
   Package,
+  Phone,
   ShieldCheck,
   Ticket,
   CheckCircle2,
@@ -15,6 +17,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import Avatar from "@/components/ui/Avatar";
 import { requireUser } from "@/lib/auth/guard";
+import { formatCpf } from "@/lib/domain/cpf";
 import { formatDate, formatPrice } from "@/lib/utils/format";
 import { getAccountProfile, getAccountSummary } from "@/lib/queries/account";
 
@@ -105,6 +108,24 @@ async function Content() {
           </div>
 
           <dl className="mt-6 space-y-4 border-t border-ink/10 pt-5 text-sm">
+            {profile.phone && (
+              <div className="flex items-center gap-3">
+                <Phone size={18} className="shrink-0 text-rose" />
+                <div className="min-w-0">
+                  <dt className="text-xs text-ink/55">Telefone</dt>
+                  <dd className="font-medium">{profile.phone}</dd>
+                </div>
+              </div>
+            )}
+            {profile.cpf && (
+              <div className="flex items-center gap-3">
+                <IdCard size={18} className="shrink-0 text-rose" />
+                <div className="min-w-0">
+                  <dt className="text-xs text-ink/55">CPF</dt>
+                  <dd className="font-medium">{formatCpf(profile.cpf)}</dd>
+                </div>
+              </div>
+            )}
             <div className="flex items-center gap-3">
               <CalendarDays size={18} className="text-rose" />
               <div>
@@ -182,7 +203,7 @@ async function Content() {
                 Alterar senha
               </QuickAction>
               {user.role === "admin" && (
-                <QuickAction href="/admin/produtos" Icon={ShieldCheck}>
+                <QuickAction href="/admin" Icon={ShieldCheck}>
                   Ir para o painel administrativo
                 </QuickAction>
               )}

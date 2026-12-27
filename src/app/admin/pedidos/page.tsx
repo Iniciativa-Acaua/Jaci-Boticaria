@@ -150,7 +150,7 @@ async function Content({ searchParams }: Props) {
           )}
         </form>
 
-        <nav aria-label="Filtrar por status" className="flex gap-2 overflow-x-auto">
+        <nav aria-label="Filtrar por status" className="flex flex-wrap gap-2">
           {tabs.map((t) => {
             const active = t.key === status;
             return (
@@ -181,8 +181,48 @@ async function Content({ searchParams }: Props) {
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-3xl bg-white shadow-sm ring-1 ring-ink/10">
-          <table className="w-full min-w-[820px] text-left text-sm">
+        <>
+          {/* Celular: cartões com o resumo de cada pedido */}
+          <ul className="space-y-3 md:hidden">
+            {items.map((o) => (
+              <li key={o.id}>
+                <Link
+                  href={`/admin/pedidos/${o.id}`}
+                  className="block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-ink/10 transition active:bg-cream/60"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-serif text-2xl leading-none">
+                      #{o.number}
+                    </span>
+                    <OrderStatusBadge status={o.status} />
+                  </div>
+                  <p className="mt-2.5 truncate text-sm font-medium">
+                    {o.customerName}
+                  </p>
+                  <p className="truncate text-xs text-ink/50">{o.customerEmail}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/60">
+                    <span>{formatDateTime(o.createdAt)}</span>
+                    <span>{PAYMENT_METHOD_LABELS[o.paymentMethod]}</span>
+                    <span>
+                      {o.itemCount} {o.itemCount === 1 ? "item" : "itens"}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-ink/10 pt-3">
+                    <span className="font-semibold tabular-nums">
+                      {formatPrice(o.total)}
+                    </span>
+                    <span className="rounded-full bg-ink px-4 py-1.5 text-xs font-medium text-white">
+                      Ver pedido
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Computador: tabela completa */}
+          <div className="hidden overflow-x-auto rounded-3xl bg-white shadow-sm ring-1 ring-ink/10 md:block">
+            <table className="w-full text-left text-sm">
             <thead className="border-b border-ink/10 text-xs uppercase tracking-wider text-ink/45">
               <tr>
                 <th className="px-5 py-3.5 font-medium">Pedido</th>
@@ -235,7 +275,8 @@ async function Content({ searchParams }: Props) {
               ))}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -277,7 +318,7 @@ async function Content({ searchParams }: Props) {
 
 export default function AdminOrdersPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <Suspense
         fallback={
           <div className="h-[600px] animate-pulse rounded-3xl bg-blush" />

@@ -11,7 +11,7 @@ async function Content() {
 
   return (
     <CheckoutClient
-      customer={{ name: user.name, email: user.email }}
+      customer={{ name: user.name, email: user.email, cpf: user.cpf }}
       initialAddresses={addresses}
       paymentProvider={provider}
       mpPublicKey={

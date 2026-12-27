@@ -12,6 +12,7 @@ export async function getAccountProfile(userId: string) {
       name: users.name,
       email: users.email,
       phone: users.phone,
+      cpf: users.cpf,
       role: users.role,
       status: users.status,
       avatarUrl: users.avatarUrl,

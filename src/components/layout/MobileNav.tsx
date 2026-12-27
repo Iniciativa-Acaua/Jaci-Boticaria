@@ -1,13 +1,24 @@
 "use client";
 
-import { Home, LayoutGrid, Search, ShoppingBag, User } from "lucide-react";
+import {
+  Home,
+  LayoutDashboard,
+  LayoutGrid,
+  Search,
+  ShoppingBag,
+  User,
+} from "lucide-react";
 import { usePathname } from "next/navigation";
 import Avatar from "@/components/ui/Avatar";
 import TabBar, { type Tab } from "@/components/ui/TabBar";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { useCart } from "@/store/cart";
 
-export type MobileUser = { name: string; avatarUrl: string | null } | null;
+export type MobileUser = {
+  name: string;
+  avatarUrl: string | null;
+  role: "customer" | "admin";
+} | null;
 
 export default function MobileNav({ user }: { user: MobileUser }) {
   const pathname = usePathname();
@@ -20,6 +31,26 @@ export default function MobileNav({ user }: { user: MobileUser }) {
     pathname.startsWith("/conta") ||
     pathname === "/entrar" ||
     pathname === "/cadastrar";
+
+  // Atalho para o painel: só aparece para administradores
+  const adminTabs: Tab[] =
+    user?.role === "admin"
+      ? [
+          {
+            key: "admin",
+            label: "Painel administrativo",
+            href: "/admin",
+            active: pathname.startsWith("/admin"),
+            icon: (a) => (
+              <LayoutDashboard
+                size={26}
+                strokeWidth={1.8}
+                fill={a ? "currentColor" : "none"}
+              />
+            ),
+          },
+        ]
+      : [];
 
   const tabs: Tab[] = [
     {
@@ -57,6 +88,7 @@ export default function MobileNav({ user }: { user: MobileUser }) {
       active: false,
       icon: () => <Search size={26} strokeWidth={1.8} />,
     },
+    ...adminTabs,
     {
       key: "account",
       label: user ? "Minha conta" : "Entrar",

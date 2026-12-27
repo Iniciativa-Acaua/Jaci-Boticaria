@@ -26,7 +26,7 @@ function FormSkeleton() {
 
 export default function NewProductPage() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
       <p className="text-xs font-medium uppercase tracking-widest text-rose">
         Catálogo
       </p>

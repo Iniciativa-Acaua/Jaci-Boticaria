@@ -39,7 +39,7 @@ async function Content({ searchParams }: Props) {
 
   const filtered = Boolean(q || type || status);
   const selectClass =
-    "rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-rose focus:ring-4 focus:ring-rose/15";
+    "min-w-0 rounded-full border border-ink/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-rose focus:ring-4 focus:ring-rose/15";
 
   return (
     <>
@@ -66,32 +66,42 @@ async function Content({ searchParams }: Props) {
 
         <Link
           href="/admin/produtos/novo"
-          className="flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-rose sm:w-auto"
         >
           <Plus size={16} /> Novo produto
         </Link>
       </div>
 
       {/* Formulário comum (GET): funciona sem JavaScript */}
-      <form className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="flex min-w-60 flex-1 items-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2.5 focus-within:border-rose focus-within:ring-4 focus-within:ring-rose/15">
-          <Search size={16} className="text-ink/45" />
+      <form className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+        <div className="col-span-2 flex min-w-0 items-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2.5 focus-within:border-rose focus-within:ring-4 focus-within:ring-rose/15 sm:min-w-60 sm:flex-1">
+          <Search size={16} className="shrink-0 text-ink/45" />
           <input
             name="q"
             defaultValue={q}
             placeholder="Buscar por nome, marca ou SKU"
             aria-label="Buscar produtos"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-ink/40"
+            className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-ink/40"
           />
         </div>
 
-        <select name="tipo" defaultValue={type ?? ""} aria-label="Tipo" className={selectClass}>
+        <select
+          name="tipo"
+          defaultValue={type ?? ""}
+          aria-label="Tipo"
+          className={`${selectClass} col-span-2 w-full sm:col-span-1 sm:w-auto`}
+        >
           <option value="">Todos os tipos</option>
           <option value="perfume">Perfumes</option>
           <option value="roupa">Roupas</option>
         </select>
 
-        <select name="status" defaultValue={status ?? ""} aria-label="Status" className={selectClass}>
+        <select
+          name="status"
+          defaultValue={status ?? ""}
+          aria-label="Status"
+          className={`${selectClass} col-span-2 w-full sm:col-span-1 sm:w-auto`}
+        >
           <option value="">Todos os status</option>
           <option value="ativos">Ativos</option>
           <option value="inativos">Inativos</option>
@@ -99,13 +109,16 @@ async function Content({ searchParams }: Props) {
 
         <button
           type="submit"
-          className="rounded-full border border-ink/20 bg-white px-5 py-2.5 text-sm transition hover:border-rose hover:text-rose"
+          className="col-span-2 rounded-full border border-ink/20 bg-white px-5 py-2.5 text-sm transition hover:border-rose hover:text-rose sm:col-span-1"
         >
           Filtrar
         </button>
 
         {filtered && (
-          <Link href="/admin/produtos" className="text-sm text-rose hover:underline">
+          <Link
+            href="/admin/produtos"
+            className="col-span-2 text-center text-sm text-rose hover:underline sm:col-span-1"
+          >
             Limpar
           </Link>
         )}
@@ -164,7 +177,7 @@ async function Content({ searchParams }: Props) {
 
 export default function AdminProductsPage({ searchParams }: Props) {
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
       <Suspense fallback={<div className="h-96 animate-pulse rounded-3xl bg-blush" />}>
         <Content searchParams={searchParams} />
       </Suspense>

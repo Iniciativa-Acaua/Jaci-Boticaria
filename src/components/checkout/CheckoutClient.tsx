@@ -31,6 +31,7 @@ import {
   type PaymentMethodId,
   type ShippingOptionId,
 } from "@/lib/domain/checkout";
+import { formatCpf } from "@/lib/domain/cpf";
 import { useHydrated } from "@/lib/hooks/use-hydrated";
 import { formatPrice } from "@/lib/utils/format";
 import { useCart, type CartItem } from "@/store/cart";
@@ -116,7 +117,7 @@ export default function CheckoutClient({
   paymentProvider,
   mpPublicKey,
 }: {
-  customer: { name: string; email: string };
+  customer: { name: string; email: string; cpf?: string | null };
   initialAddresses: AddressDTO[];
   paymentProvider: PaymentProviderId;
   mpPublicKey?: string;
@@ -142,7 +143,9 @@ export default function CheckoutClient({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId>("pix");
   const [card, setCard] = useState<CardForm>(EMPTY_CARD);
   const [installments, setInstallments] = useState(1);
-  const [payerCpf, setPayerCpf] = useState("");
+  const [payerCpf, setPayerCpf] = useState(() =>
+    customer.cpf ? formatCpf(customer.cpf) : "",
+  );
   // Token do cartão gerado pelo MP.js (só no provedor Mercado Pago)
   const [cardToken, setCardToken] = useState<MpCardToken | null>(null);
 
@@ -214,6 +217,8 @@ export default function CheckoutClient({
 
   const subtotal = quote?.subtotal ?? 0;
   const shipping = calcShipping(shippingOptionId, subtotal);
+  const shippingOption =
+    SHIPPING_OPTIONS.find((o) => o.id === shippingOptionId) ?? SHIPPING_OPTIONS[0];
   const discount = quote?.coupon?.discount ?? 0;
   const total = Math.max(0, subtotal + shipping - discount);
   const hasIssues = quote ? quote.lines.some((l) => !l.available) : false;
@@ -413,7 +418,7 @@ export default function CheckoutClient({
         </ol>
       </header>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="min-w-0 space-y-5">
           {quoteError && (
             <p
@@ -433,6 +438,9 @@ export default function CheckoutClient({
                 setAddresses(list);
                 setSelectedAddressId(address.id);
               }}
+              shippingOptionId={shippingOptionId}
+              onShippingChange={setShippingOptionId}
+              subtotal={subtotal}
               onNext={() => setStep("pagamento")}
               nextDisabled={nextDisabled}
               nextHint={nextHint}
@@ -474,8 +482,8 @@ export default function CheckoutClient({
 
               {selectedAddress && (
                 <ReviewBlock
-                  icon={MapPin}
-                  title="Endereço de entrega"
+                  icon={Truck}
+                  title="Entrega"
                   onEdit={() => setStep("entrega")}
                 >
                   <p className="font-medium text-ink">
@@ -486,51 +494,24 @@ export default function CheckoutClient({
                   <p className="text-ink/55">
                     CEP {formatZip(selectedAddress.zipCode)}
                   </p>
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-ink/10 pt-2.5">
+                    <span className="flex items-center gap-1.5 font-medium text-ink">
+                      <Truck size={15} className="text-rose" />
+                      {shippingOption.label}
+                      <span className="font-normal text-ink/55">
+                        · {shippingOption.eta}
+                      </span>
+                    </span>
+                    <span
+                      className={`text-sm font-semibold ${
+                        shipping === 0 ? "text-green-700" : "text-ink"
+                      }`}
+                    >
+                      {shipping === 0 ? "Grátis" : formatPrice(shipping)}
+                    </span>
+                  </div>
                 </ReviewBlock>
               )}
-
-              <ReviewBlock
-                icon={Truck}
-                title="Entrega"
-                onEdit={() => setStep("entrega")}
-              >
-                <div className="space-y-2">
-                  {SHIPPING_OPTIONS.map((o) => {
-                    const price = calcShipping(o.id, subtotal);
-                    const selected = o.id === shippingOptionId;
-                    return (
-                      <label
-                        key={o.id}
-                        className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${
-                          selected
-                            ? "border-rose bg-white ring-1 ring-rose"
-                            : "border-ink/10 bg-white/60 hover:border-ink/25"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="shipping"
-                          checked={selected}
-                          onChange={() => setShippingOptionId(o.id)}
-                          className="accent-rose"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-sm font-medium text-ink">
-                            {o.label} · {o.eta}
-                          </span>
-                        </span>
-                        <span className="text-sm font-semibold text-ink">
-                          {price === 0 ? (
-                            <span className="text-green-700">Grátis</span>
-                          ) : (
-                            formatPrice(price)
-                          )}
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </ReviewBlock>
 
               <ReviewBlock
                 icon={Wallet}
@@ -605,6 +586,7 @@ export default function CheckoutClient({
           quote={quote}
           quoting={quoting}
           shipping={shipping}
+          shippingLabel={shippingOption.label}
           discount={discount}
           total={total}
           demo={paymentProvider === "simulated"}

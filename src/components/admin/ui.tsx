@@ -51,7 +51,8 @@ export function Section({
   );
 }
 
-// Barra de envio (fixa no rodapé no desktop): mostra erro da action e desabilita o botão enquanto `pending`
+// Barra de envio: cola no rodapé (no celular fica acima da barra flutuante do painel);
+// mostra o erro da action e desabilita o botão enquanto `pending`
 export function SubmitBar({
   pending,
   error,
@@ -64,7 +65,7 @@ export function SubmitBar({
   pendingLabel?: string;
 }) {
   return (
-    <div className="-mx-4 flex flex-col-reverse items-stretch gap-3 border-t border-ink/10 bg-cream/90 px-4 py-4 backdrop-blur sm:flex-row sm:items-center sm:gap-4 lg:sticky lg:bottom-0 lg:z-10">
+    <div className="sticky bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-col-reverse items-stretch gap-3 rounded-t-2xl border-t border-ink/10 bg-cream/95 px-4 py-4 shadow-[0_-10px_24px_-16px_rgba(10,10,10,0.35)] backdrop-blur sm:flex-row sm:items-center sm:gap-4 lg:bottom-0 lg:rounded-none lg:shadow-none">
       <div className="min-w-0 flex-1 text-sm" aria-live="polite">
         {error && (
           <p

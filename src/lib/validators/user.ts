@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isValidCpf, onlyCpfDigits } from "@/lib/domain/cpf";
+import { isValidPhone } from "@/lib/domain/phone";
 
 // Esquemas zod de usuário: criação e edição pelo admin e edição do próprio perfil.
 
@@ -17,13 +19,41 @@ const nameRule = z
 // E-mail sempre normalizado em minúsculas, para a unicidade funcionar
 const emailRule = z.string().trim().toLowerCase().email("E-mail inválido");
 
-// Telefone opcional: só dígitos e símbolos comuns; string vazia vira null
-const phoneRule = z
+const PHONE_CHARS = /^[0-9()+\-\s]*$/;
+
+// Telefone opcional: só dígitos e símbolos comuns; vazio vira null
+export const phoneRule = z
   .string()
   .trim()
   .max(20, "Telefone longo demais")
-  .regex(/^[0-9()+\-\s]*$/, "Telefone inválido")
+  .regex(PHONE_CHARS, "Telefone inválido")
+  .refine((v) => v === "" || isValidPhone(v), "Telefone inválido: inclua o DDD")
   .transform((v) => v || null);
+
+// Telefone obrigatório (cadastro), com DDD
+export const requiredPhoneRule = z
+  .string()
+  .trim()
+  .min(1, "Informe seu telefone com DDD")
+  .max(20, "Telefone longo demais")
+  .regex(PHONE_CHARS, "Telefone inválido")
+  .refine(isValidPhone, "Telefone inválido: inclua o DDD");
+
+// CPF opcional (perfil): vazio vira null; guardado só com dígitos
+export const cpfRule = z
+  .string()
+  .trim()
+  .transform(onlyCpfDigits)
+  .refine((v) => v === "" || isValidCpf(v), "CPF inválido")
+  .transform((v) => v || null);
+
+// CPF obrigatório (cadastro); guardado só com dígitos
+export const requiredCpfRule = z
+  .string()
+  .trim()
+  .transform(onlyCpfDigits)
+  .refine((v) => v.length > 0, "Informe seu CPF")
+  .refine(isValidCpf, "CPF inválido");
 
 const roleRule = z.enum(["customer", "admin"]);
 
@@ -52,4 +82,5 @@ export const profileSchema = z.object({
   name: nameRule,
   email: emailRule,
   phone: phoneRule,
+  cpf: cpfRule,
 });
