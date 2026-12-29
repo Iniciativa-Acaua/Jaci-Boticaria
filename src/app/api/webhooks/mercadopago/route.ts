@@ -46,13 +46,15 @@ export async function POST(request: Request) {
   // da Payments API). Outros (merchant_order etc.) só precisam de 200.
   const topic = type.trim().toLowerCase();
   const handled = topic === "order" || topic === "orders" || topic === "payment";
-  if (!handled || !dataId) {
+  const id = dataId.trim();
+  // Ids do MP são numéricos (pagamento legado) ou alfanuméricos (ORD...)
+  if (!handled || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) {
     return NextResponse.json({ ok: true });
   }
 
   try {
     // O id decide o endpoint: ORD... (order) ou numérico (pagamento legado)
-    const snapshot = await fetchMercadoPagoPayment(dataId);
+    const snapshot = await fetchMercadoPagoPayment(id);
     if (snapshot) {
       const result = await applyMercadoPagoSnapshot(snapshot);
       if (result.orderId) {

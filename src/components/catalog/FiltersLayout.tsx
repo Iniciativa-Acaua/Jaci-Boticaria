@@ -43,7 +43,7 @@ export default function FiltersLayout({
 
   return (
     <div>
-      <div className="mb-5 flex items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2">
         {/* Botão que abre a gaveta de filtros: só aparece abaixo de lg */}
         <button
           type="button"

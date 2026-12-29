@@ -2,8 +2,9 @@
 
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { favorites } from "@/db/schema";
+import { favorites, products } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
+import { UUID_RE } from "@/lib/validators/checkout";
 
 // Server action de favoritos: usada pelo botão de coração dos cartões e da página de produto.
 
@@ -15,6 +16,14 @@ export async function toggleFavorite(
   const user = await getCurrentUser();
   // Sem sessão: o cliente deve redirecionar para o login.
   if (!user) return "login";
+  if (typeof productId !== "string" || !UUID_RE.test(productId)) return "removed";
+
+  const [product] = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.id, productId))
+    .limit(1);
+  if (!product) return "removed";
 
   const where = and(
     eq(favorites.userId, user.id),
